@@ -102,7 +102,7 @@ The pipeline (each step is a separate, testable function):
 - Validate all user input with Zod at the edge (server action arguments, form data).
 - AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
 - Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
-- Limits live as named constants in one place (for example `MAX_PAGES = 3`, `MAX_POSTS_TO_AI = 40`, `MIN_SCORE = 60`), each with a comment explaining why.
+- Limits live as named constants in one place (for example `MAX_PAGES = 3`, `MAX_POSTS_TO_AI = 40`, `MIN_SCORE = 60`, `MAX_CONCURRENT_AI_CALLS = 3`), each with a comment explaining why.
 - Prisma: one client instance in `src/lib/prisma.ts`, reused across hot reloads in development.
 - Use the pooled Supabase connection string for the app and the direct one for migrations.
 
@@ -123,14 +123,11 @@ The pipeline (each step is a separate, testable function):
 
 ## Commands
 
-Node 24 is required (`nvm use` reads `.nvmrc`). Keep this list correct:
+Fill these in during step 1 and keep them correct:
 
-- `npm run dev`: start the development server on http://localhost:3000
-- `npm run build`: production build, includes the type check
-- `npm run start`: serve the production build
-- `npm run lint`: ESLint
-- `npm run test`: run the Vitest tests once
-- `npm run format`: format the code with Prettier
-- `npm run format:check`: check formatting without changing files
-- `npx prisma migrate dev`: create and apply a migration (from step 02)
-- `npx prisma studio`: browse the database (from step 02)
+- `npm run dev`
+- `npm run build`
+- `npm run lint`
+- `npm run test`
+- `npx prisma migrate dev`
+- `npx prisma studio`

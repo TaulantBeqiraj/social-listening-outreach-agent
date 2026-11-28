@@ -98,7 +98,9 @@ Write `src/lib/pipeline/presets.ts` with first-person phrases per life event:
 
 Write `src/lib/ai/client.ts` (the only place that names the provider and reads `AI_MODEL`), the judge prompt in `prompts.ts`, and `judge.ts`, which sends a batch of posts and returns one result per post, validated with this Zod shape: uri, isAuthorLivingIt, isRecent, lifeEvent, score (0 to 100), level, reason (max 240 characters). The prompt must explain the three levels exactly as in CLAUDE.md, with short examples: a post about a friend's baby (not a lead), a recent personal loss (sensitive), a fundraising or crisis post (do_not_contact). Add `scripts/judge-fixtures.ts`.
 
-**Done when:** running the script on the fixtures gives sensible results, and invalid AI output is skipped without crashing.
+Free-tier limits for the Gemini model (checked in Google AI Studio): 15 requests per minute, 250,000 input tokens per minute and 500 requests per day, per project. Put the AI limits in the same constants file as the other limits (`MAX_CONCURRENT_AI_CALLS = 3`) and wrap every AI call in one helper in `client.ts`: if Gemini answers with a rate-limit error (HTTP 429), wait a few seconds and retry once; if it still fails, return an error the caller can handle instead of throwing.
+
+**Done when:** running the script on the fixtures gives sensible results, invalid AI output is skipped without crashing, and a simulated 429 is retried once.
 
 ### Step 09: Measure the judge
 
@@ -116,9 +118,22 @@ Write `src/lib/pipeline/run-search.ts` and the `runSearch` server action: valida
 
 ## Monday 30 November: messages and screens
 
+### UI style for steps 12 to 15
+
+The screens follow the approved mockups: a simple, neutral look made with shadcn/ui, Geist font and Tailwind. Use these values for all four screens so they look the same.
+
+- Page background `#fafafa`, cards and inputs white `#ffffff`, borders `#e4e4e7`, soft dividers `#f4f4f5`.
+- Text: main `#18181b`, secondary `#52525b`, muted `#71717a`. Body size 14px.
+- Primary buttons (Run search, Copy message and open post), the selected preset pill and the selected nav item use near-black `#18181b` with white text. Secondary buttons are white with a `#e4e4e7` border.
+- Corners: buttons and inputs 6 to 8px, cards 12px, badges and pills fully rounded.
+- Level badges: normal green (`#dcfce7` background, `#166534` text), sensitive amber (`#fef3c7`, `#92400e`), do_not_contact red (`#fee2e2`, `#991b1b`).
+- Keep the layout of the four mockups: new search, leads inbox, lead review, and lead review for do_not_contact (reason instead of a message, only Dismiss and Delete).
+
+Map these colours to the shadcn theme variables in `globals.css` instead of hard-coding them in each component.
+
 ### Step 11: Message drafts
 
-Write the draft prompt and `src/lib/ai/draft.ts`. Rules: reply to what the person actually said, warm and short (2 to 3 sentences), no insurance, prices, products or links, no private details from the post, no fake claims of a personal connection. `sensitive` = a short condolence only. `do_not_contact` = never called. Draft only leads with score of at least `MIN_SCORE`. Add the `regenerate` action.
+Write the draft prompt and `src/lib/ai/draft.ts`. Rules: reply to what the person actually said, warm and short (2 to 3 sentences), no insurance, prices, products or links, no private details from the post, no fake claims of a personal connection. `sensitive` = a short condolence only. `do_not_contact` = never called. Draft only leads with score of at least `MIN_SCORE`. Generate drafts one after another or with at most `MAX_CONCURRENT_AI_CALLS` at the same time, so a search with many leads stays under the limit of 15 requests per minute. If a draft still fails after the retry from step 08, save the lead without a draft and let the review screen show a Regenerate button instead of failing the whole search. Add the `regenerate` action.
 
 **Done when:** you have read 20 drafts and none of them sells or repeats private details. Note one bad draft and how you fixed it in `DECISIONS.md`.
 
