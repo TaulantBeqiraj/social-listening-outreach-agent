@@ -123,11 +123,14 @@ The pipeline (each step is a separate, testable function):
 
 ## Commands
 
-Fill these in during step 1 and keep them correct:
+Node 24 is required (`nvm use` reads `.nvmrc`). Keep this list correct:
 
-- `npm run dev`
-- `npm run build`
-- `npm run lint`
-- `npm run test`
-- `npx prisma migrate dev`
-- `npx prisma studio`
+- `npm run dev`: start the development server on http://localhost:3000
+- `npm run build`: production build, includes the type check
+- `npm run start`: serve the production build
+- `npm run lint`: ESLint
+- `npm run test`: run the Vitest tests once
+- `npm run format`: format the code with Prettier
+- `npm run format:check`: check formatting without changing files
+- `npx prisma migrate dev`: create and apply a migration (from step 02)
+- `npx prisma studio`: browse the database (from step 02)

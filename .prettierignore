@@ -1,0 +1,4 @@
+# Prettier already skips everything listed in .gitignore.
+package-lock.json
+# Keep the hand-written documents as they are
+*.md
