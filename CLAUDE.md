@@ -1,0 +1,133 @@
+# Social Listening Outreach Agent
+
+A take-home task for a Full-Stack Next.js Developer role at Amanet (life insurance).
+
+The app finds public Bluesky posts from people going through a life event (a new baby, a new home, the loss of a parent, a new business), judges which posts are worth a careful, human first message, and prepares that message for a team member to review and send by hand. **The app never posts, replies, likes or sends anything.**
+
+Deadline: Wednesday 2 December 2026, 23:59 CET. Submission = live app, public Git repository with full history, demo video (max 5 minutes), one-page write-up.
+
+## How to work on this code, and why
+
+Every part of this code must be easy to read, explain and change. That matters more than clever code or extra features. So:
+
+- **One step at a time.** Work only on the current step from `PLAN.md`. Never start the next step on your own.
+- **Plan first.** For every step, first propose your approach (files, functions, data flow) and wait for my approval before writing code.
+- **No new dependencies without asking.** The approved list is in the Stack section. If you think another package is needed, explain why and wait.
+- **Simple over clever.** Small files, plain functions, clear names, no deep abstractions, no generic "utility frameworks". Prefer 10 readable lines over 3 clever ones.
+- **Comment the why, not the what.** Add a short comment where a decision is not obvious (for example a limit, a filter rule, or a prompt rule).
+- **Do not guess library APIs.** Library APIs change between versions. Check the installed version and its current documentation before using an API (Next.js, Prisma, Supabase SSR, AI SDK, @atproto/api). If unsure, say so.
+- **Never edit `.env*` files and never print secrets.** Tell me which variable to add and I will add it.
+- **Do not commit.** When a step is done, suggest a short commit message. I commit myself.
+- **After each step**, when I ask, write an explanation to `docs/notes/step-XX.md` (see the template in `PLAN.md`).
+- **Tell me when you are not sure**, when something failed, or when you changed your approach. I log these in `DECISIONS.md` for the write-up.
+
+## Stack (approved)
+
+| Area | Choice |
+| --- | --- |
+| Framework | Next.js (App Router), TypeScript, server actions and route handlers |
+| UI | Tailwind CSS + shadcn/ui |
+| Database | Supabase Postgres, accessed **only through Prisma** |
+| ORM | Prisma (schema in `prisma/schema.prisma`, migrations with `prisma migrate`) |
+| Auth | Supabase Auth (email + password) with `@supabase/ssr` |
+| Bluesky | `@atproto/api` (official client), login with an app password |
+| AI | Vercel AI SDK (`ai`) + `@ai-sdk/google` (Gemini free tier), `generateObject` with Zod schemas |
+| Validation | Zod |
+| Tests | Vitest |
+| Hosting | Vercel, plus one daily Vercel cron job (keep-alive) |
+
+Not used on purpose: Supabase client for data queries (Prisma does that), row-level security logic, Postgres functions, any state library, any second AI provider.
+
+## Product rules (never break these)
+
+1. **The app never writes to Bluesky.** There is no post, reply, like, follow or message call anywhere in the code. The only Bluesky calls are login and `searchPosts`.
+2. **A person reviews every lead.** The app copies the final message and opens the original post; the person sends it themselves.
+3. **Three levels for every lead:**
+   - `normal`: a warm reply to what the person said. No insurance, no prices, no products, no selling.
+   - `sensitive` (grief, illness, hard news): a short condolence at most; the reviewer decides whether to send anything.
+   - `do_not_contact` (signs of crisis, fundraising, financial hardship, someone clearly struggling): **no draft is written**; the reason is shown instead.
+4. **Drafts never repeat private details** from the post (money problems, health, family conflict).
+5. **Privacy:** store only post text, author handle, author display name, post date and post link. A lead can be deleted. Test fixtures in the repo use anonymised handles (`user1`, `user2`, ...).
+6. **Market:** United States, English (`lang=en`).
+
+## Architecture
+
+```
+src/
+  app/
+    (auth)/login/page.tsx
+    (app)/layout.tsx               signed-in layout, calls requireUser()
+    (app)/page.tsx                 new search form + recent searches
+    (app)/searches/[id]/page.tsx   funnel + leads of one search
+    (app)/leads/page.tsx           inbox with filters
+    (app)/leads/[id]/page.tsx      review screen
+    api/keep-alive/route.ts        daily cron: one tiny query so Supabase does not pause
+  actions/
+    search.ts                      runSearch server action
+    leads.ts                       approve, markContacted, dismiss, regenerate, delete
+  lib/
+    auth.ts                        requireUser() helper
+    prisma.ts                      single Prisma client instance
+    supabase/                      server + browser Supabase clients (auth only)
+    sources/
+      types.ts                     SourceAdapter + NormalizedPost
+      bluesky.ts                   the only adapter for now
+    pipeline/
+      run-search.ts                fetch -> filter -> judge -> draft -> save
+      filters.ts                   free code filters (pure functions)
+      presets.ts                   first-person phrases per life event
+    ai/
+      client.ts                    the ONLY file that names the AI provider and model
+      judge.ts                     classify a batch of posts
+      draft.ts                     write one message
+      prompts.ts                   prompt text, kept apart from code
+  components/                      shadcn/ui + app components
+prisma/schema.prisma
+scripts/                           small manual scripts (try-bluesky, judge-fixtures, seed-demo)
+tests/                             Vitest tests + fixtures/posts.json
+docs/notes/                        step notes, one per step (kept local, listed in .gitignore)
+```
+
+The pipeline (each step is a separate, testable function):
+
+1. **Search** Bluesky with first-person phrases, `lang=en`, a `since` date, up to 3 pages of 100.
+2. **Free code filters**: outside time window, already stored, duplicates, keep newest post per author, has a link, more than 3 hashtags. Max 40 posts continue.
+3. **AI judge** in batches of 10 to 20 posts: is the author living it, is it recent, life event, score 0 to 100, level, short reason. Drop score < 60 unless level is `do_not_contact` (kept so the reviewer sees why).
+4. **Drafts** by level (none for `do_not_contact`).
+5. **Save** leads and update the search counts.
+
+## Conventions
+
+- **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection.
+- Validate all user input with Zod at the edge (server action arguments, form data).
+- AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
+- Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
+- Limits live as named constants in one place (for example `MAX_PAGES = 3`, `MAX_POSTS_TO_AI = 40`, `MIN_SCORE = 60`), each with a comment explaining why.
+- Prisma: one client instance in `src/lib/prisma.ts`, reused across hot reloads in development.
+- Use the pooled Supabase connection string for the app and the direct one for migrations.
+
+## Environment variables
+
+| Variable | Used for |
+| --- | --- |
+| `DATABASE_URL` | Prisma, pooled Supabase connection (app runtime) |
+| `DIRECT_URL` | Prisma, direct Supabase connection (migrations) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase Auth |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Auth (older projects call it the anon key) |
+| `SUPABASE_SECRET_KEY` | Only in `scripts/` (creating the demo user), never in app code |
+| `BLUESKY_HANDLE` | Bluesky login |
+| `BLUESKY_APP_PASSWORD` | Bluesky login (app password, never the main password) |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini through the AI SDK |
+| `AI_MODEL` | Gemini model name, so it can change without code changes |
+| `CRON_SECRET` | Protects the keep-alive route |
+
+## Commands
+
+Fill these in during step 1 and keep them correct:
+
+- `npm run dev`
+- `npm run build`
+- `npm run lint`
+- `npm run test`
+- `npx prisma migrate dev`
+- `npx prisma studio`

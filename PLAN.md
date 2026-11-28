@@ -1,0 +1,205 @@
+# Build plan
+
+Work through the steps in order, one per Claude Code session. Tick a step only when its "Done when" check passes and the code is committed.
+
+## How to run each step
+
+**1. Start** (new session, or `/clear`), in plan mode:
+
+> Read CLAUDE.md and PLAN.md. We are on step XX. Propose how you will do it: which files you will create or change, the main functions, and anything you are unsure about. Do not write code yet.
+
+**2. Review the plan.** Ask about anything unclear. Push back on extra libraries, extra files or features outside the step. Then approve.
+
+**3. Implement.** Read each change before accepting it. Do not use auto-accept for the whole step.
+
+**4. Explain** (when the step works):
+
+> Write `docs/notes/step-XX.md` documenting this step. Use these headings: What this step does (2 to 3 sentences). Files (each file and its job, one line each). How it works (the flow in order, in plain words). Why it is built this way (decisions and the alternatives we did not choose). What could break, and how to notice. An example of a small change, and exactly where it would be made.
+
+Read the notes and make sure you understand every part before moving on.
+
+**5. Commit** with a short, clear message. Add any decision or AI mistake to `DECISIONS.md`.
+
+**6. Try a small change** yourself: make the example change from the notes, see it work, then undo it with `git checkout .`.
+
+---
+
+## Saturday 28 November: foundation
+
+### Step 00: Accounts and keys (by hand, no Claude Code)
+
+- [ ] Create a public GitHub repository and clone it.
+- [ ] Create a Supabase project in a US East region. Save the database password.
+- [ ] In Supabase Auth settings, turn off public sign-ups.
+- [ ] Create a Gemini API key in Google AI Studio. Check the current free-tier limits and the current free model name.
+- [ ] Bluesky account and app password (already done).
+- [ ] Put these three files (`CLAUDE.md`, `PLAN.md`, `DECISIONS.md`) in the repository and commit them.
+
+**Done when:** all keys are saved privately and the three files are on GitHub.
+
+### Step 01: Project setup and first deploy
+
+Create the Next.js app (TypeScript, Tailwind, App Router, `src/` folder, ESLint), add shadcn/ui, Prettier and Vitest. Add `.env.example` with every variable from CLAUDE.md and empty values. Make sure `.env*` (except `.env.example`) and `docs/notes/` are in `.gitignore`. Fill in the Commands section of CLAUDE.md. Connect the repository to Vercel and deploy.
+
+**Done when:** the live Vercel URL shows a placeholder page, and `npm run build`, `npm run lint` and `npm run test` all pass locally.
+
+### Step 02: Prisma and the database schema
+
+Add Prisma, connect it to Supabase (pooled `DATABASE_URL` for the app, `DIRECT_URL` for migrations), and create `src/lib/prisma.ts`. Write the schema:
+
+- enums: `LifeEvent` (new_baby, new_home, loss_of_parent, new_business, other), `Level` (normal, sensitive, do_not_contact), `LeadStatus` (new, approved, contacted, dismissed), `SearchStatus` (running, done, failed)
+- `Search`: id, userId (Supabase auth user id), keywords (string[]), lifeEvent (optional), sinceDays, status, fetchedCount, filteredCount, leadCount, error (optional), createdAt
+- `Lead`: id, searchId, platform, postUri, postUrl, authorHandle, authorName (optional), text, postedAt, lifeEvent, score, level, reason, suggestedMessage (optional), finalMessage (optional), status, reviewedBy (optional), reviewedAt (optional), createdAt, updatedAt; unique on (platform, postUri); deleting a search deletes its leads
+
+Run the first migration. Add the same environment variables in Vercel.
+
+**Done when:** the tables appear in Supabase and in Prisma Studio, and the deployed app still builds.
+
+### Step 03: Login with Supabase Auth
+
+Add `@supabase/ssr` clients (server and browser, auth only), the session refresh in the Next.js middleware or proxy file (check which name the installed Next.js version uses), a login page, a sign-out button, and `requireUser()` in `src/lib/auth.ts`. Everything under `(app)` requires a signed-in user. Add `scripts/create-demo-user.ts` that creates the demo user with the secret key.
+
+**Done when:** on the live app, a signed-out visitor is sent to `/login`, the demo user can sign in and out, and a wrong password shows a clear message.
+
+### Step 04: Keep-alive cron
+
+Add `api/keep-alive/route.ts`, protected by `CRON_SECRET`, that runs one tiny Prisma query. Add a daily cron in `vercel.json`. Explain in a comment why it exists (free Supabase projects pause after about a week of low activity).
+
+**Done when:** the cron job appears in the Vercel dashboard, the route returns OK with the secret and 401 without it.
+
+### Step 05: Bluesky source adapter
+
+Write `src/lib/sources/types.ts` (`NormalizedPost`, `SourceAdapter`) and `src/lib/sources/bluesky.ts`: log in with the app password, reuse the session, call `searchPosts` with `q`, `lang`, `since`, `limit`, and follow the `cursor` up to a page limit. Build the post URL as `https://bsky.app/profile/<handle>/post/<rkey>`. Fill `hasLink` and `hashtagCount`. Add `scripts/try-bluesky.ts` that prints normalized posts for one phrase.
+
+**Done when:** `scripts/try-bluesky.ts "we just had a baby"` prints recent English posts with working links.
+
+---
+
+## Sunday 29 November: the pipeline
+
+### Step 06: Free code filters and tests
+
+Write pure functions in `src/lib/pipeline/filters.ts`: time window, remove already-stored URIs, remove duplicates, keep newest post per author, remove posts with links, remove posts with more than 3 hashtags, cap at `MAX_POSTS_TO_AI`. Save about 40 real posts from Bluesky as `tests/fixtures/posts.json` with anonymised handles. Write Vitest tests for every filter.
+
+**Done when:** `npm run test` passes, and each filter has at least one test for "kept" and one for "removed".
+
+### Step 07: Life-event presets
+
+Write `src/lib/pipeline/presets.ts` with first-person phrases per life event:
+
+- new_baby: "we just had a baby", "I just had a baby", "our baby was born", "my wife gave birth", "we're expecting"
+- new_home: "we bought a house", "closed on our house", "got the keys to our new home", "first-time homeowner"
+- loss_of_parent: "my dad passed away", "my mom passed away", "lost my father", "lost my mother"
+- new_business: "I started my own business", "just launched my business", "quit my job to start"
+
+**Done when:** a preset returns its phrases, with a short test.
+
+### Step 08: AI client and the judge
+
+Write `src/lib/ai/client.ts` (the only place that names the provider and reads `AI_MODEL`), the judge prompt in `prompts.ts`, and `judge.ts`, which sends a batch of posts and returns one result per post, validated with this Zod shape: uri, isAuthorLivingIt, isRecent, lifeEvent, score (0 to 100), level, reason (max 240 characters). The prompt must explain the three levels exactly as in CLAUDE.md, with short examples: a post about a friend's baby (not a lead), a recent personal loss (sensitive), a fundraising or crisis post (do_not_contact). Add `scripts/judge-fixtures.ts`.
+
+**Done when:** running the script on the fixtures gives sensible results, and invalid AI output is skipped without crashing.
+
+### Step 09: Measure the judge
+
+Label 40 fixture posts by hand in `tests/fixtures/labels.json` (lead or not, and the level). Extend the script to compare the AI's answers with the labels and print how many match. Improve the prompt once if needed, and measure again.
+
+**Done when:** both results (before and after) are written in `DECISIONS.md`. These numbers go in the write-up.
+
+### Step 10: The search pipeline
+
+Write `src/lib/pipeline/run-search.ts` and the `runSearch` server action: validate input, create the `Search` row, fetch, filter, judge in batches, save leads, update the counts, set the status to done or failed with a clear error. Respect the limits and the platform's rate-limit errors. Set the route's maximum duration if needed (check Vercel's current limit for the Hobby plan).
+
+**Done when:** running a search from a temporary test button saves leads in the database with correct counts, and a failure (for example a wrong Bluesky password) marks the search as failed with a readable error.
+
+---
+
+## Monday 30 November: messages and screens
+
+### Step 11: Message drafts
+
+Write the draft prompt and `src/lib/ai/draft.ts`. Rules: reply to what the person actually said, warm and short (2 to 3 sentences), no insurance, prices, products or links, no private details from the post, no fake claims of a personal connection. `sensitive` = a short condolence only. `do_not_contact` = never called. Draft only leads with score of at least `MIN_SCORE`. Add the `regenerate` action.
+
+**Done when:** you have read 20 drafts and none of them sells or repeats private details. Note one bad draft and how you fixed it in `DECISIONS.md`.
+
+### Step 12: New search page
+
+Build `(app)/page.tsx`: keywords or hashtags input, optional life-event preset (fills the phrases), time window, a submit button with a loading state, and the list of recent searches. Remove the temporary test button from step 10.
+
+**Done when:** a search can be started from the page and you land on its result page.
+
+### Step 13: Search result page
+
+Build `(app)/searches/[id]/page.tsx`: the funnel (fetched, after filters, leads) and the list of its leads with level badges and scores.
+
+**Done when:** the numbers match the database and each lead opens its review page.
+
+### Step 14: Leads inbox
+
+Build `(app)/leads/page.tsx`: all leads, newest first, filters for status, life event, level and minimum score (in the URL search params so they survive a refresh).
+
+**Done when:** each filter works alone and together.
+
+### Step 15: Lead review screen
+
+Build `(app)/leads/[id]/page.tsx`: the post as written with a link to the original, the AI reason, the level badge, and the editable message. Actions: Copy and open post (copies `finalMessage`, opens the post, sets status to approved), Mark as contacted, Dismiss, Regenerate, Delete. `do_not_contact` shows the reason instead of a message, with only Dismiss and Delete. `sensitive` shows a warning above the message. Add a short note about Bluesky's community guidelines on spam, with a link.
+
+**Done when:** every action works and updates the status, reviewedBy and reviewedAt correctly.
+
+---
+
+## Tuesday 1 December: polish and write-up
+
+### Step 16: Polish and limits
+
+Loading states, empty states and error messages on every page. A simple per-user limit on searches per hour with a clear message. Check the layout on a phone.
+
+**Done when:** you have clicked through the whole app on the live URL as a new user, and nothing looks broken or confusing.
+
+### Step 17: Demo data
+
+`scripts/seed-demo.ts` adds a realistic set of leads (written by you, not copied from real people), at least one of each level, so the app has content even if a free-tier limit is reached during their testing.
+
+**Done when:** the script can be run safely more than once.
+
+### Step 18: README and final checks
+
+README: what the app does, the stack, setup steps, environment variables, how to run the tests, the demo login, and the main decisions in short. Then test the deployed app from start to finish one more time.
+
+**Done when:** someone could clone the repository and run it from the README alone.
+
+### Write-up (outside Claude Code)
+
+One page, from `DECISIONS.md`: the decisions and why, what you would build next with another month, and where AI helped and where it got things wrong. Export it as a PDF.
+
+---
+
+## Wednesday 2 December: video and submission
+
+- [ ] Record the demo video (under 5 minutes) and upload it as unlisted.
+- [ ] Final check of the live app, the repository and the commit history.
+- [ ] Send the email to rinesa.g@powerpolicies.com, CC artin.a@amanets.com, subject "Task Submission - Taulant Beqiraj", with the app link, repository link, video link, the demo login, and the write-up PDF attached. Send it in the afternoon, not near midnight.
+
+---
+
+## Progress
+
+- [ ] 00 Accounts and keys
+- [ ] 01 Project setup and first deploy
+- [ ] 02 Prisma and schema
+- [ ] 03 Login
+- [ ] 04 Keep-alive cron
+- [ ] 05 Bluesky adapter
+- [ ] 06 Filters and tests
+- [ ] 07 Presets
+- [ ] 08 AI judge
+- [ ] 09 Measure the judge
+- [ ] 10 Search pipeline
+- [ ] 11 Message drafts
+- [ ] 12 New search page
+- [ ] 13 Search result page
+- [ ] 14 Leads inbox
+- [ ] 15 Lead review screen
+- [ ] 16 Polish and limits
+- [ ] 17 Demo data
+- [ ] 18 README and final checks
