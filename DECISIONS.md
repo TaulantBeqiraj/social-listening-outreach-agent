@@ -74,6 +74,11 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why:** The app is for a small team, and anyone creating an account would be able to read the leads. The secret key is only used in the script, never in app code.
 - **Note:** The demo password is only in `.env` and is sent to the company in the submission email, not stored in the repo.
 
+### One keep-alive query per day (29 Nov)
+- **Decision:** The cron runs one small query once a day.
+- **Why:** The Supabase docs give no exact activity threshold for pausing a free project. One run a day is the simple plan.
+- **Consequence:** It may not be enough. I rely on Supabase's warning email, sent before a pause.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)

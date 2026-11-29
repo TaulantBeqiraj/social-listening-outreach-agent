@@ -199,10 +199,10 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 
 ## Progress
 
-- [ ] 00 Accounts and keys
-- [ ] 01 Project setup and first deploy
-- [ ] 02 Prisma and schema
-- [ ] 03 Login
+- [x] 00 Accounts and keys
+- [x] 01 Project setup and first deploy
+- [x] 02 Prisma and schema
+- [x] 03 Login
 - [ ] 04 Keep-alive cron
 - [ ] 05 Bluesky adapter
 - [ ] 06 Filters and tests

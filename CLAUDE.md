@@ -100,7 +100,7 @@ The pipeline (each step is a separate, testable function):
 
 ## Conventions
 
-- **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection. The one exception is `signIn`.
+- **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection. There are two exceptions: `signIn`, and the keep-alive route, which is called by a cron with no signed-in user and is protected by `CRON_SECRET` instead.
 - Validate all user input with Zod at the edge (server action arguments, form data).
 - AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
 - Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
