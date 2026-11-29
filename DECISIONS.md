@@ -60,6 +60,20 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 ### getClaims() for the login check (29 Nov)
 - **Decision:** Check sessions with `getClaims()`, not `getUser()`. A deleted user could keep access until the token expires (an hour by default), which is acceptable for a small team tool with sign-ups turned off; `getUser()` would add a network call to every check.
 
+### Session refresh in the proxy, redirect in requireUser() (29 Nov)
+- **Decision:** `src/proxy.ts` only refreshes the login session. The redirect to `/login` happens in `requireUser()`, and every protected page calls `requireUser()` itself, not only the layout. There is no browser Supabase client, because login and logout are server actions.
+- **Why:** One place for the redirect is easier to explain, and it does not block the cron route in step 04. Next.js layouts do not run again on client-side navigation, so a check only in the layout could be skipped. A browser client would be code that nothing uses.
+- **Consequence:** A new protected page must call `requireUser()` first, or it is open to anyone.
+
+### Sign out only the current browser (29 Nov)
+- **Decision:** `signOut` uses `scope: 'local'`.
+- **Why:** The default signs out every session of the user. The demo account is shared, so one reviewer logging out would log out the others.
+
+### No sign-ups, demo user created by a script (29 Nov)
+- **Decision:** Public sign-ups are turned off in Supabase. The one demo user is created by `scripts/create-demo-user.ts` with the secret key, and running the script again leaves the existing user and password unchanged.
+- **Why:** The app is for a small team, and anyone creating an account would be able to read the leads. The secret key is only used in the script, never in app code.
+- **Note:** The demo password is only in `.env` and is sent to the company in the submission email, not stored in the repo.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -71,11 +85,14 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 ## Where AI helped
 
 - While setting up the database, Claude Code found two problems before they could cost me time: the direct Supabase host only has an IPv6 address, which my machine could not reach, so I switched migrations to the session pooler, and the latest version of Prisma on npm was a release candidate, so I pinned the exact stable version instead.
+- While building the login, Claude Code noticed that this version of Next.js calls the session file `proxy.ts` and not `middleware.ts`, and it pointed out that layouts do not run again on client-side navigation. Because of that, every protected page checks the user itself.
 
 
 ## Where AI got things wrong
 
 - The plan assumed that the Prisma command line tool could verify the database's SSL certificate the same way the app does. When I tested it, the tool rejected even the correct Supabase certificate on my Mac, so the assumption was wrong. The app still verifies the certificate, but migrations and Prisma Studio connect encrypted without verifying the server. I wrote this down as a known weakness and I run them only from a network I trust. The better fix would be to run migrations from a Linux CI job, which I would build with more time.
+- The first version of `CLAUDE.md` told me to use Supabase's direct connection for migrations. That host only has an IPv6 address on the free plan, so my machine could not reach it, and Claude Code caught it before the first migration ran. I now use the session pooler for migrations, and `CLAUDE.md` says so.
+- `PLAN.md`, which I drafted together with Claude in the chat, asked for both a server and a browser Supabase client for step 03. When Claude Code made its plan for the step, it showed that nothing would use the browser client, because login and logout run as server actions. I dropped it and updated `PLAN.md` and `CLAUDE.md` so the docs match the code.
 
 
 ## What I would build next with another month
