@@ -120,6 +120,10 @@ Search time: every phrase is its own search of up to `MAX_PAGES` requests, so th
 
 Which results become leads: one rule for every level: drop a result with a score under `MIN_SCORE` (60).
 
+Missing model: `getModel()` can throw when `AI_MODEL` is missing, so the pipeline must catch it and mark the search as failed with a readable error.
+
+No posts: the pipeline must not call the judge when no posts pass the filters, and finishes the search with zero leads.
+
 `filteredCount` is `countBeforeCap` (the posts that passed the free filters, before the cap). The "sent to the AI" number on the result page is calculated as the smaller of `filteredCount` and `MAX_POSTS_TO_AI`, so it needs no new database column.
 
 Repeat authors: skip authors who already have a lead from the last `AUTHOR_COOLDOWN_DAYS` days (add the named constant `AUTHOR_COOLDOWN_DAYS = 30` to `src/lib/limits.ts`), whatever its status (new, approved, contacted or dismissed). Do not match by `authorHandle`, because every broken account has the handle `handle.invalid` and one lead would block all of them. Instead, add an `authorId` column (the Bluesky DID) to the `Lead` model, with a small migration, and match on that. When this is built, it needs one line in `DECISIONS.md`: a person must not get a second lead within 30 days, even if they dismissed the first one.
