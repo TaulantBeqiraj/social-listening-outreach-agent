@@ -87,10 +87,10 @@ Write pure functions in `src/lib/pipeline/filters.ts`, applied in this order: ti
 
 Write `src/lib/pipeline/presets.ts` with first-person phrases per life event:
 
-- new_baby: "we just had a baby", "I just had a baby", "our baby was born", "my wife gave birth", "we're expecting"
-- new_home: "we bought a house", "closed on our house", "got the keys to our new home", "first-time homeowner"
+- new_baby: "we just had a baby", "I just had a baby", "my wife gave birth"
+- new_home: "we bought a house", "we just bought a house", "moved into our new home", "closed on our house", "got the keys to our new home", "we're homeowners"
 - loss_of_parent: "my dad passed away", "my mom passed away", "lost my father", "lost my mother"
-- new_business: "I started my own business", "just launched my business", "quit my job to start"
+- new_business: "I started my own business", "I started a business" (weak), "I opened my own business" (weak)
 
 **Done when:** a preset returns its phrases, with a short test.
 
@@ -113,6 +113,10 @@ Then label the 40 fixture posts by hand in `tests/fixtures/labels.json` (lead or
 ### Step 10: The search pipeline
 
 Write `src/lib/pipeline/run-search.ts` and the `runSearch` server action: validate input, create the `Search` row, fetch, filter, judge in batches, save leads, update the counts, set the status to done or failed with a clear error. Respect the limits and the platform's rate-limit errors. Set the route's maximum duration if needed (check Vercel's current limit for the Hobby plan).
+
+Quoting: preset phrases are stored without quotes and are quoted in exactly one place, in this step. Hashtags the user types stay as typed, and multi-word keywords are quoted. The plan for this step decides the details.
+
+Search time: every phrase is its own search of up to `MAX_PAGES` requests, so the number of phrases adds to the search time (the largest preset, new_home, has 6). The plan for this step must check the total time of a search, including the AI calls, against Vercel's function limit.
 
 `filteredCount` is `countBeforeCap` (the posts that passed the free filters, before the cap). The "sent to the AI" number on the result page is calculated as the smaller of `filteredCount` and `MAX_POSTS_TO_AI`, so it needs no new database column.
 
@@ -214,7 +218,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 04 Keep-alive cron
 - [x] 05 Bluesky adapter
 - [x] 06 Filters and tests
-- [ ] 07 Presets
+- [x] 07 Presets
 - [ ] 08 AI judge
 - [ ] 09 Measure the judge
 - [ ] 10 Search pipeline

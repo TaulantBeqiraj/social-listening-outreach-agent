@@ -102,6 +102,20 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why:** If "newest per author" ran first, an author whose newest post has a link would lose their older, good post as well. Running it after the link and hashtag filters keeps the best post that is still usable. Two tests prove the order matters.
 - **Consequence:** Authors are identified by the Bluesky DID, not the handle, because broken accounts all share the handle `handle.invalid` and would be merged into one person.
 
+### Preset phrases chosen from live counts (29 Nov)
+- **Decision:** Each life event has a preset of tested phrases. A phrase was kept for usable volume and low noise.
+- **Method:** Quoted searches over 30 days. The numbers are posts found / posts that passed the free filters. Noise is a rough share from at most 10 posts: how many are about the author's own, recent event. Loss-of-parent posts were only counted, not read. No post text was saved to the repository.
+- **Kept, new_baby:** "we just had a baby" 6/6 (about 3 of 6), "I just had a baby" 3/3 (2 of 3), "my wife gave birth" 8/7 (1 of 7).
+- **Kept, new_home:** "we bought a house" 42/36 (3 of 10), "we just bought a house" 4/4 (3 of 4), "moved into our new home" 8/6 (3 of 6), "closed on our house" 2/1, "got the keys to our new home" 1/1, "we're homeowners" 2/1 (the last three: 1 of 1).
+- **Kept, loss_of_parent (noise not checked):** "my dad passed away" 85/74, "my mom passed away" 70/59, "lost my father" 42/34, "lost my mother" 53/43.
+- **Kept, new_business:** "I started my own business" 4/3 (1 of 3). Weak, kept because there is little else: "I started a business" 12/10 (1 of 10), "I opened my own business" 1/1 (0 of 1).
+- **Dropped, noise:** "we're expecting" 294/239 (0 of 10; weather and other things expected), "welcome to the world" 288/204 (0 of 10), "first-time homeowner" 10/9 (2 of 9; policy and ads). The straight and curly apostrophe returned the same 294 posts for "we're expecting".
+- **Dropped, old events or someone else's:** "our daughter was born" 16/16 and "our son was born" 19/16 (0 of 10 each, mostly years ago), "our baby was born" 2/2, "we bought our first home" 2/2, "just became a dad" 3/3, "my new small business" 1/1, "I started my own company" 2/1, "quit my job to start" 1/1, "I quit my job to start" 1/1.
+- **Dropped, nothing to use:** "we welcomed our baby", "we welcomed our daughter", "we welcomed our son", "I'm a new dad", "I'm a new mom", "just became a mom", "just bought our first home", "we're first-time homebuyers", "just launched my business", "I just started my own business", "I just started a business", "I just opened my own", "I launched my business", "I'm officially a business owner" (all 0/0), and "we closed on our house" 1/0.
+- **Finding, noise does harm:** Only the newest 40 posts go to the AI, so a noisy high-volume phrase would push good posts out.
+- **Finding, few announcements:** Bluesky gave few first-person birth announcements: the kept new_baby phrases passed about 16 posts in 30 days, and not all are real announcements. new_business will often give zero leads.
+- **Trade-off:** Small samples and one 30-day window, so the shares are only a guide. The two largest searches hit the 3-page limit and reached back only about 24 to 25 days.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -118,6 +132,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - Claude Code compared quoted and unquoted search phrases with numbers from real searches instead of guessing: for "we just had a baby", 6 of 6 results contained the phrase when quoted, against 6 of 144 unquoted. The same test showed that quoted phrases give very few posts, so each life event needs several phrases.
 - When Claude Code planned the test fixtures, it questioned the plan it was given and raised the privacy problem of publishing real people's posts, which led me to reword them.
 - To check that the filter-order tests really protect the order, Claude Code temporarily moved "newest per author" ahead of the link filter and confirmed that both order tests failed, then restored the file. It also noticed that a repeat search could create a second lead for the same person, which led to the 30-day rule in step 10.
+- Claude Code ran live tests for every planned search phrase and reported counts and a rough relevance share, without saving any post texts, so the final list rests on evidence and not on guesses.
 
 
 ## Where AI got things wrong
@@ -129,6 +144,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - The first version of the Bluesky login code could log in twice when two searches started at the same moment. Claude Code found this when it read its own code again, before any search ran in production, and fixed it by sharing one pending login between the two calls.
 - `PLAN.md` said to save about 40 real Bluesky posts as test fixtures with anonymised handles. Claude Code pointed out that changing the handle does not anonymise a post, because the exact text finds the author, and some of these people had just lost a parent. The repository is public, so the test fixtures will be reworded in step 09 and will contain no real names, handles or links. Until then the tests use only posts I made up.
 - `PLAN.md` listed "newest post per author" before the link and hashtag filters. Claude Code pointed out that this would remove an author's good older post whenever their newest post had a link, so I changed the order and added tests for it.
+- The phrase list in `PLAN.md` was drafted from only three manual searches. When Claude Code tested every phrase against live data (30 days, counts only), 5 of the 16 planned phrases had to be dropped. "we're expecting" matched weather and sports and would have pushed real posts out of the 40 sent to the AI, and others returned almost nothing. I added tested replacements and recorded the counts.
 
 
 ## What I would build next with another month
