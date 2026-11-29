@@ -70,6 +70,7 @@ src/
   lib/
     auth.ts                        requireUser() helper
     prisma.ts                      single Prisma client instance
+    limits.ts                      all limits as named constants
     supabase/                      server Supabase client (auth only)
     sources/
       types.ts                     SourceAdapter + NormalizedPost
@@ -100,6 +101,7 @@ The pipeline (each step is a separate, testable function):
 
 ## Conventions
 
+- `package.json` has `"type": "module"`. Do not remove it: without it, scripts run with tsx crash while loading `@atproto/api`.
 - **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection. There are two exceptions: `signIn`, and the keep-alive route, which is called by a cron with no signed-in user and is protected by `CRON_SECRET` instead.
 - Validate all user input with Zod at the edge (server action arguments, form data).
 - AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
@@ -135,3 +137,4 @@ Fill these in during step 1 and keep them correct:
 - `npx prisma migrate dev`
 - `npx prisma generate` (run after every migration; Prisma 7 does not do it for you)
 - `npx prisma studio`
+- `npx tsx --env-file=.env scripts/try-bluesky.ts "..."` (scripts run with tsx, so they can use `@/` imports)

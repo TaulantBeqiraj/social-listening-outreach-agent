@@ -79,6 +79,23 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why:** The Supabase docs give no exact activity threshold for pausing a free project. One run a day is the simple plan.
 - **Consequence:** It may not be enough. I rely on Supabase's warning email, sent before a pause.
 
+### Bluesky app password login (29 Nov)
+- **Decision:** Log in with an app password, although the `@atproto/api` README marks this method as deprecated in favour of OAuth.
+- **Why:** It was the approved approach, and OAuth is a larger change.
+
+### Search the exact phrase, in quotes (29 Nov)
+- **Decision:** Life-event phrases are searched with quotes around them.
+- **Why:** Live test, last 30 days. `my dad passed away`: quoted, 84 of 85 posts contained the phrase; unquoted, 71 of 299. `we just had a baby`: quoted, 6 of 6; unquoted, 6 of 144, and the rest mostly matched scattered words.
+- **Trade-off:** Fewer posts, and other wordings are missed, so each life event needs several phrases. Containing the phrase does not make a post a lead; the AI judge still decides that.
+
+### `"type": "module"` in package.json (29 Nov)
+- **Decision:** The project is declared as ES modules.
+- **Why:** Without it, tsx loaded the scripts as CommonJS, and they crashed on a dependency of `@atproto/api` (`multiformats`) that only allows `import`.
+
+### Quoted phrases are precise but sparse (29 Nov)
+- **Finding:** `"we just had a baby"` found 6 posts in 30 days.
+- **Consequence:** Each life event needs several phrases and a wide time window.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)

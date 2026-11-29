@@ -7,7 +7,5 @@ export default defineConfig({
     // The tests cover plain functions, so no browser environment is needed.
     environment: "node",
     include: ["tests/**/*.test.ts"],
-    // There are no tests yet. Remove this when step 06 adds the first ones.
-    passWithNoTests: true,
   },
 });

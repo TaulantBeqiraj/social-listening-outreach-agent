@@ -13,6 +13,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@atproto/api": "0.32.9",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@supabase/ssr": "0.12.7",
@@ -38,10 +39,12 @@
     "prisma": "7.10.1",
     "shadcn": "^4.23.1",
     "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": "24.x"
-  }
+  },
+  "type": "module"
 }
