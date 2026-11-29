@@ -67,16 +67,13 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 
 ## Where AI helped
 
-<!-- Example: "Generated the Prisma schema and the shadcn review screen in minutes; I only changed field names." -->
+- While setting up the database, Claude Code found two problems before they could cost me time: the direct Supabase host only has an IPv6 address, which my machine could not reach, so I switched migrations to the session pooler, and the latest version of Prisma on npm was a release candidate, so I pinned the exact stable version instead.
 
--
 
 ## Where AI got things wrong
 
-<!-- Write these down the moment they happen: what it did, how I noticed, how I fixed it. -->
-<!-- Example: "Used an outdated searchPosts parameter; the request failed; checked the Bluesky docs and fixed it." -->
+- The plan assumed that the Prisma command line tool could verify the database's SSL certificate the same way the app does. When I tested it, the tool rejected even the correct Supabase certificate on my Mac, so the assumption was wrong. The app still verifies the certificate, but migrations and Prisma Studio connect encrypted without verifying the server. I wrote this down as a known weakness and I run them only from a network I trust. The better fix would be to run migrations from a Linux CI job, which I would build with more time.
 
--
 
 ## What I would build next with another month
 
