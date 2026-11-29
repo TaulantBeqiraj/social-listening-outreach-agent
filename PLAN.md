@@ -203,7 +203,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 01 Project setup and first deploy
 - [x] 02 Prisma and schema
 - [x] 03 Login
-- [ ] 04 Keep-alive cron
+- [x] 04 Keep-alive cron
 - [ ] 05 Bluesky adapter
 - [ ] 06 Filters and tests
 - [ ] 07 Presets
