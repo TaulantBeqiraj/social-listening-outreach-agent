@@ -14,3 +14,20 @@ export const MAX_HASHTAGS = 3;
 // Posts of one search that go on to the AI judge. It keeps a search short and
 // within the free tier's request limits.
 export const MAX_POSTS_TO_AI = 40;
+
+// AI calls running at the same time. The free Gemini tier allows 15 requests per
+// minute and 500 per day, so calls must not all start at once.
+export const MAX_CONCURRENT_AI_CALLS = 3;
+
+// Posts judged in one AI request: 40 posts take only 2 requests.
+export const JUDGE_BATCH_SIZE = 20;
+
+// Wait before the one retry after a rate-limit error. Short, because a person is
+// waiting for the search to finish.
+export const AI_RETRY_WAIT_MS = 5_000;
+
+// One hanging AI call must not use up the whole time of a server function.
+export const AI_TIMEOUT_MS = 30_000;
+
+// The judge's reason is a short note for the reviewer. Longer ones are cut.
+export const MAX_REASON_LENGTH = 240;

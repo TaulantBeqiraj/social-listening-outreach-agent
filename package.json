@@ -13,11 +13,13 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@ai-sdk/google": "4.0.128",
     "@atproto/api": "0.32.9",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",
+    "ai": "7.0.184",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.83.0",

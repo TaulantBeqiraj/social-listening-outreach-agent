@@ -118,6 +118,8 @@ Quoting: preset phrases are stored without quotes and are quoted in exactly one 
 
 Search time: every phrase is its own search of up to `MAX_PAGES` requests, so the number of phrases adds to the search time (the largest preset, new_home, has 6). The plan for this step must check the total time of a search, including the AI calls, against Vercel's function limit.
 
+Which results become leads: one rule for every level: drop a result with a score under `MIN_SCORE` (60).
+
 `filteredCount` is `countBeforeCap` (the posts that passed the free filters, before the cap). The "sent to the AI" number on the result page is calculated as the smaller of `filteredCount` and `MAX_POSTS_TO_AI`, so it needs no new database column.
 
 Repeat authors: skip authors who already have a lead from the last `AUTHOR_COOLDOWN_DAYS` days (add the named constant `AUTHOR_COOLDOWN_DAYS = 30` to `src/lib/limits.ts`), whatever its status (new, approved, contacted or dismissed). Do not match by `authorHandle`, because every broken account has the handle `handle.invalid` and one lead would block all of them. Instead, add an `authorId` column (the Bluesky DID) to the `Lead` model, with a small migration, and match on that. When this is built, it needs one line in `DECISIONS.md`: a person must not get a second lead within 30 days, even if they dismissed the first one.

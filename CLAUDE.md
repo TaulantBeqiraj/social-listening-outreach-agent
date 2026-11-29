@@ -31,7 +31,7 @@ Every part of this code must be easy to read, explain and change. That matters m
 | ORM | Prisma 7 with the `@prisma/adapter-pg` driver adapter (schema in `prisma/schema.prisma`, migrations with `prisma migrate`) |
 | Auth | Supabase Auth (email + password) with `@supabase/ssr` |
 | Bluesky | `@atproto/api` (official client), login with an app password |
-| AI | Vercel AI SDK (`ai`) + `@ai-sdk/google` (Gemini free tier), `generateObject` with Zod schemas |
+| AI | Vercel AI SDK (`ai`) + `@ai-sdk/google` (Gemini free tier), `generateText` with `Output.object` and Zod schemas (`generateObject` is deprecated) |
 | Validation | Zod |
 | Tests | Vitest |
 | Hosting | Vercel, plus one daily Vercel cron job (keep-alive) |
@@ -95,7 +95,7 @@ The pipeline (each step is a separate, testable function):
 
 1. **Search** Bluesky with first-person phrases, `lang=en`, a `since` date, up to 3 pages of 100.
 2. **Free code filters**, in this order: outside time window, already stored, duplicates, has a link, more than 3 hashtags, then keep newest post per author (last, so a newer post with a link cannot push out the same author's older good post). Max 40 posts continue, newest first; the count before this cap is returned too.
-3. **AI judge** in batches of 10 to 20 posts: is the author living it, is it recent, life event, score 0 to 100, level, short reason. Drop score < 60 unless level is `do_not_contact` (kept so the reviewer sees why).
+3. **AI judge** in batches of 10 to 20 posts: is the author living it, is it recent, life event, score 0 to 100, level, short reason. Drop every result with score < 60, whatever its level.
 4. **Drafts** by level (none for `do_not_contact`).
 5. **Save** leads and update the search counts.
 
@@ -138,3 +138,4 @@ Fill these in during step 1 and keep them correct:
 - `npx prisma generate` (run after every migration; Prisma 7 does not do it for you)
 - `npx prisma studio`
 - `npx tsx --env-file=.env scripts/try-bluesky.ts "..."` (scripts run with tsx, so they can use `@/` imports)
+- `npx tsx --env-file=.env scripts/judge-fixtures.ts` (runs the AI judge on made-up posts; uses the free-tier quota)

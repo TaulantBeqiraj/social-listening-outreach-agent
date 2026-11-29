@@ -116,6 +116,16 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Finding, few announcements:** Bluesky gave few first-person birth announcements: the kept new_baby phrases passed about 16 posts in 30 days, and not all are real announcements. new_business will often give zero leads.
 - **Trade-off:** Small samples and one 30-day window, so the shares are only a guide. The two largest searches hit the 3-page limit and reached back only about 24 to 25 days.
 
+
+### AI client: generateText with a structured output, no temperature (29 Nov)
+- **Decision:** The judge uses `generateText` with `Output.object` and a Zod schema, a single `callAI` helper that never throws, and one retry after a rate-limit error. Only the post text and its date are sent to the model, with short ids instead of URIs.
+- **Why:** `generateObject` is deprecated in the current AI SDK. The ids stop the model from miscopying long URIs, and the handle and name never leave the app, which matters on a free tier that may use requests for training.
+- **Trade-off:** The model ignores a custom temperature, so the same post can get slightly different scores between runs. Step 09 measures how much.
+
+### One score rule for every level (29 Nov)
+- **Decision:** The score says how clearly the author is living a recent life event of the four kinds. The level says whether and how to write. Every result with a score under 60 is dropped, whatever its level.
+- **Why:** A funeral fundraiser by the person who lost a parent should be kept with no draft, and a friend's fundraiser or an unrelated crisis should be dropped. One rule is easier to explain than a rule with an exception.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -145,6 +155,8 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - `PLAN.md` said to save about 40 real Bluesky posts as test fixtures with anonymised handles. Claude Code pointed out that changing the handle does not anonymise a post, because the exact text finds the author, and some of these people had just lost a parent. The repository is public, so the test fixtures will be reworded in step 09 and will contain no real names, handles or links. Until then the tests use only posts I made up.
 - `PLAN.md` listed "newest post per author" before the link and hashtag filters. Claude Code pointed out that this would remove an author's good older post whenever their newest post had a link, so I changed the order and added tests for it.
 - The phrase list in `PLAN.md` was drafted from only three manual searches. When Claude Code tested every phrase against live data (30 days, counts only), 5 of the 16 planned phrases had to be dropped. "we're expecting" matched weather and sports and would have pushed real posts out of the 40 sent to the AI, and others returned almost nothing. I added tested replacements and recorded the counts.
+- The first judge prompt defined the score as "how suitable the post is for a warm first message". The first test run showed the flaw: a fundraising post by someone living the event scored 5, so the rule "drop under 60" would have removed a funeral fundraiser I wanted to keep. The score now measures only the life event, and the level decides whether to write.
+- `CLAUDE.md`, which I drafted with AI, told Claude Code to use `generateObject`. Claude Code checked the installed SDK and found it deprecated, so the project uses `generateText` with a structured output instead.
 
 
 ## What I would build next with another month
