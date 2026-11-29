@@ -57,6 +57,9 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Mitigation:** Run migrations and Studio only from a trusted network.
 - **Fix:** Run migrations from a Linux CI job, with verification turned back on. Not tried yet.
 
+### getClaims() for the login check (29 Nov)
+- **Decision:** Check sessions with `getClaims()`, not `getUser()`. A deleted user could keep access until the token expires (an hour by default), which is acceptable for a small team tool with sign-ups turned off; `getUser()` would add a network call to every check.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)

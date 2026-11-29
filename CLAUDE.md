@@ -62,13 +62,15 @@ src/
     (app)/leads/page.tsx           inbox with filters
     (app)/leads/[id]/page.tsx      review screen
     api/keep-alive/route.ts        daily cron: one tiny query so Supabase does not pause
+  proxy.ts                         refreshes the login session on each request
   actions/
+    auth.ts                        signIn, signOut
     search.ts                      runSearch server action
     leads.ts                       approve, markContacted, dismiss, regenerate, delete
   lib/
     auth.ts                        requireUser() helper
     prisma.ts                      single Prisma client instance
-    supabase/                      server + browser Supabase clients (auth only)
+    supabase/                      server Supabase client (auth only)
     sources/
       types.ts                     SourceAdapter + NormalizedPost
       bluesky.ts                   the only adapter for now
@@ -98,7 +100,7 @@ The pipeline (each step is a separate, testable function):
 
 ## Conventions
 
-- **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection.
+- **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection. The one exception is `signIn`.
 - Validate all user input with Zod at the edge (server action arguments, form data).
 - AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
 - Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
@@ -115,6 +117,7 @@ The pipeline (each step is a separate, testable function):
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Auth |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Auth (older projects call it the anon key) |
 | `SUPABASE_SECRET_KEY` | Only in `scripts/` (creating the demo user), never in app code |
+| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Only in `scripts/create-demo-user.ts` |
 | `BLUESKY_HANDLE` | Bluesky login |
 | `BLUESKY_APP_PASSWORD` | Bluesky login (app password, never the main password) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini through the AI SDK |

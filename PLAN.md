@@ -57,7 +57,7 @@ Run the first migration. Add the same environment variables in Vercel.
 
 ### Step 03: Login with Supabase Auth
 
-Add `@supabase/ssr` clients (server and browser, auth only), the session refresh in the Next.js middleware or proxy file (check which name the installed Next.js version uses), a login page, a sign-out button, and `requireUser()` in `src/lib/auth.ts`. Everything under `(app)` requires a signed-in user. Add `scripts/create-demo-user.ts` that creates the demo user with the secret key.
+Add the `@supabase/ssr` server client (auth only; no browser client, login runs in server actions), the session refresh in the Next.js middleware or proxy file (check which name the installed Next.js version uses), a login page, a sign-out button, and `requireUser()` in `src/lib/auth.ts`. Everything under `(app)` requires a signed-in user. Add `scripts/create-demo-user.ts` that creates the demo user with the secret key.
 
 **Done when:** on the live app, a signed-out visitor is sent to `/login`, the demo user can sign in and out, and a wrong password shows a clear message.
 
