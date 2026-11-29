@@ -204,7 +204,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 02 Prisma and schema
 - [x] 03 Login
 - [x] 04 Keep-alive cron
-- [ ] 05 Bluesky adapter
+- [x] 05 Bluesky adapter
 - [ ] 06 Filters and tests
 - [ ] 07 Presets
 - [ ] 08 AI judge
