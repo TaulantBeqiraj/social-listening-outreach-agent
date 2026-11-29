@@ -111,6 +111,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - While building the login, Claude Code noticed that this version of Next.js calls the session file `proxy.ts` and not `middleware.ts`, and it pointed out that layouts do not run again on client-side navigation. Because of that, every protected page checks the user itself.
 - Before writing the rule for GIF posts, Claude Code searched real posts to see how Bluesky stores them. GIFs look exactly like link cards, so the filter in step 06 would have removed every "we just had a baby" post with a GIF. It then limited the exception to the one host it had seen in the live data.
 - Claude Code compared quoted and unquoted search phrases with numbers from real searches instead of guessing: for "we just had a baby", 6 of 6 results contained the phrase when quoted, against 6 of 144 unquoted. The same test showed that quoted phrases give very few posts, so each life event needs several phrases.
+- When Claude Code planned the test fixtures, it questioned the plan it was given and raised the privacy problem of publishing real people's posts, which led me to reword them.
 
 
 ## Where AI got things wrong
@@ -120,6 +121,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - `PLAN.md`, which I drafted together with Claude in the chat, asked for both a server and a browser Supabase client for step 03. When Claude Code made its plan for the step, it showed that nothing would use the browser client, because login and logout run as server actions. I dropped it and updated `PLAN.md` and `CLAUDE.md` so the docs match the code.
 - The plan for the Bluesky adapter said that plain `node` could run my test script. It missed that the Bluesky library breaks under Node's default module format, and I only found out by running the script. The fix was to add `tsx` for running scripts and set `"type": "module"` in `package.json`, and I checked the deployed app afterwards.
 - The first version of the Bluesky login code could log in twice when two searches started at the same moment. Claude Code found this when it read its own code again, before any search ran in production, and fixed it by sharing one pending login between the two calls.
+- `PLAN.md` said to save about 40 real Bluesky posts as test fixtures with anonymised handles. Claude Code pointed out that changing the handle does not anonymise a post, because the exact text finds the author, and some of these people had just lost a parent. The repository is public, so the test fixtures will be reworded in step 09 and will contain no real names, handles or links. Until then the tests use only posts I made up.
 
 
 ## What I would build next with another month

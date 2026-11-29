@@ -79,9 +79,9 @@ Write `src/lib/sources/types.ts` (`NormalizedPost`, `SourceAdapter`) and `src/li
 
 ### Step 06: Free code filters and tests
 
-Write pure functions in `src/lib/pipeline/filters.ts`: time window, remove already-stored URIs, remove duplicates, keep newest post per author, remove posts with links, remove posts with more than 3 hashtags, cap at `MAX_POSTS_TO_AI`. Save about 40 real posts from Bluesky as `tests/fixtures/posts.json` with anonymised handles. Write Vitest tests for every filter.
+Write pure functions in `src/lib/pipeline/filters.ts`, applied in this order: time window, remove already-stored URIs, remove duplicates, remove posts with links, remove posts with more than 3 hashtags, keep newest post per author, cap at `MAX_POSTS_TO_AI` (newest first). Authors are told apart by `authorId`, which is used in memory only. `applyFilters` runs them all and also returns the count before the cap. Write Vitest tests for every filter, using small made-up posts.
 
-**Done when:** `npm run test` passes, and each filter has at least one test for "kept" and one for "removed".
+**Done when:** `npm run test` passes, each filter has at least one test for "kept" and one for "removed", and a test shows that a newest post with a link does not remove an older good post by the same author.
 
 ### Step 07: Life-event presets
 
@@ -96,21 +96,25 @@ Write `src/lib/pipeline/presets.ts` with first-person phrases per life event:
 
 ### Step 08: AI client and the judge
 
-Write `src/lib/ai/client.ts` (the only place that names the provider and reads `AI_MODEL`), the judge prompt in `prompts.ts`, and `judge.ts`, which sends a batch of posts and returns one result per post, validated with this Zod shape: uri, isAuthorLivingIt, isRecent, lifeEvent, score (0 to 100), level, reason (max 240 characters). The prompt must explain the three levels exactly as in CLAUDE.md, with short examples: a post about a friend's baby (not a lead), a recent personal loss (sensitive), a fundraising or crisis post (do_not_contact). Add `scripts/judge-fixtures.ts`.
+Write `src/lib/ai/client.ts` (the only place that names the provider and reads `AI_MODEL`), the judge prompt in `prompts.ts`, and `judge.ts`, which sends a batch of posts and returns one result per post, validated with this Zod shape: uri, isAuthorLivingIt, isRecent, lifeEvent, score (0 to 100), level, reason (max 240 characters). The prompt must explain the three levels exactly as in CLAUDE.md, with short examples: a post about a friend's baby (not a lead), a recent personal loss (sensitive), a fundraising or crisis post (do_not_contact). Add `scripts/judge-fixtures.ts`, which runs the judge on a few made-up posts written inside the script: a friend's baby, a recent personal loss, a fundraising post and an ad. It switches to the fixture file in step 09.
 
 Free-tier limits for the Gemini model (checked in Google AI Studio): 15 requests per minute, 250,000 input tokens per minute and 500 requests per day, per project. Put the AI limits in the same constants file as the other limits (`MAX_CONCURRENT_AI_CALLS = 3`) and wrap every AI call in one helper in `client.ts`: if Gemini answers with a rate-limit error (HTTP 429), wait a few seconds and retry once; if it still fails, return an error the caller can handle instead of throwing.
 
-**Done when:** running the script on the fixtures gives sensible results, invalid AI output is skipped without crashing, and a simulated 429 is retried once.
+**Done when:** running the script on its made-up posts gives sensible results, invalid AI output is skipped without crashing, and a simulated 429 is retried once.
 
 ### Step 09: Measure the judge
 
-Label 40 fixture posts by hand in `tests/fixtures/labels.json` (lead or not, and the level). Extend the script to compare the AI's answers with the labels and print how many match. Improve the prompt once if needed, and measure again.
+First make the fixtures: `scripts/save-fixtures.ts` fetches real posts with the preset phrases (run with `--env-file=.env`) and writes the raw file outside the repository. Reword the text of about 40 of them into `tests/fixtures/posts.json`, with anonymised handles, names, URIs and links, then delete the raw file. Raw posts are never written to a file in the repository: the repository is public, and the exact text of a post can be searched to find its author. Add the script to CLAUDE.md.
+
+Then label the 40 fixture posts by hand in `tests/fixtures/labels.json` (lead or not, and the level). Switch `scripts/judge-fixtures.ts` to the fixture file and extend it to compare the AI's answers with the labels and print how many match. Improve the prompt once if needed, and measure again.
 
 **Done when:** both results (before and after) are written in `DECISIONS.md`. These numbers go in the write-up.
 
 ### Step 10: The search pipeline
 
 Write `src/lib/pipeline/run-search.ts` and the `runSearch` server action: validate input, create the `Search` row, fetch, filter, judge in batches, save leads, update the counts, set the status to done or failed with a clear error. Respect the limits and the platform's rate-limit errors. Set the route's maximum duration if needed (check Vercel's current limit for the Hobby plan).
+
+`filteredCount` is `countBeforeCap` (the posts that passed the free filters, before the cap). The "sent to the AI" number on the result page is calculated as the smaller of `filteredCount` and `MAX_POSTS_TO_AI`, so it needs no new database column.
 
 **Done when:** running a search from a temporary test button saves leads in the database with correct counts, and a failure (for example a wrong Bluesky password) marks the search as failed with a readable error.
 

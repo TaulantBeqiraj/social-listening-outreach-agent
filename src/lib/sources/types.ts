@@ -5,6 +5,9 @@ export type NormalizedPost = {
   uri: string;
   // The link a person opens in the browser.
   url: string;
+  // The platform's permanent id for the account. Handles can change or be broken.
+  // Only used while filtering: it has no database column.
+  authorId: string;
   authorHandle: string;
   authorName: string | null;
   text: string;

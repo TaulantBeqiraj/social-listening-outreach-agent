@@ -110,6 +110,7 @@ export function normalizePost(post: unknown): NormalizedPost | null {
     platform: "bluesky",
     uri,
     url: buildPostUrl(author, uri),
+    authorId: author.did,
     authorHandle: author.handle,
     authorName: author.displayName || null,
     text: record.text,

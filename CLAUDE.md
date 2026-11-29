@@ -94,7 +94,7 @@ docs/notes/                        step notes, one per step (kept local, listed 
 The pipeline (each step is a separate, testable function):
 
 1. **Search** Bluesky with first-person phrases, `lang=en`, a `since` date, up to 3 pages of 100.
-2. **Free code filters**: outside time window, already stored, duplicates, keep newest post per author, has a link, more than 3 hashtags. Max 40 posts continue.
+2. **Free code filters**, in this order: outside time window, already stored, duplicates, has a link, more than 3 hashtags, then keep newest post per author (last, so a newer post with a link cannot push out the same author's older good post). Max 40 posts continue, newest first; the count before this cap is returned too.
 3. **AI judge** in batches of 10 to 20 posts: is the author living it, is it recent, life event, score 0 to 100, level, short reason. Drop score < 60 unless level is `do_not_contact` (kept so the reviewer sees why).
 4. **Drafts** by level (none for `do_not_contact`).
 5. **Save** leads and update the search counts.

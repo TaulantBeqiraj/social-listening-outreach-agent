@@ -24,6 +24,7 @@ describe("normalizePost", () => {
       platform: "bluesky",
       uri: "at://did:plc:user1/app.bsky.feed.post/abc123",
       url: "https://bsky.app/profile/user1.bsky.social/post/abc123",
+      authorId: "did:plc:user1",
       authorHandle: "user1.bsky.social",
       authorName: "User One",
       text: "we just had a baby",
