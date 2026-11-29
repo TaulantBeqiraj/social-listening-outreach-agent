@@ -116,7 +116,11 @@ Write `src/lib/pipeline/run-search.ts` and the `runSearch` server action: valida
 
 `filteredCount` is `countBeforeCap` (the posts that passed the free filters, before the cap). The "sent to the AI" number on the result page is calculated as the smaller of `filteredCount` and `MAX_POSTS_TO_AI`, so it needs no new database column.
 
+Repeat authors: skip authors who already have a lead from the last `AUTHOR_COOLDOWN_DAYS` days (add the named constant `AUTHOR_COOLDOWN_DAYS = 30` to `src/lib/limits.ts`), whatever its status (new, approved, contacted or dismissed). Do not match by `authorHandle`, because every broken account has the handle `handle.invalid` and one lead would block all of them. Instead, add an `authorId` column (the Bluesky DID) to the `Lead` model, with a small migration, and match on that. When this is built, it needs one line in `DECISIONS.md`: a person must not get a second lead within 30 days, even if they dismissed the first one.
+
 **Done when:** running a search from a temporary test button saves leads in the database with correct counts, and a failure (for example a wrong Bluesky password) marks the search as failed with a readable error.
+
+- [ ] When the `authorId` column is added, also update: the privacy rule in `CLAUDE.md` (add the author's DID, which is already inside `postUri`), the comment in `types.ts` that says `authorId` has no database column, and the sentence in step 06 of this file that says the same.
 
 ---
 
@@ -149,7 +153,7 @@ Build `(app)/page.tsx`: keywords or hashtags input, optional life-event preset (
 
 ### Step 13: Search result page
 
-Build `(app)/searches/[id]/page.tsx`: the funnel (fetched, after filters, leads) and the list of its leads with level badges and scores.
+Build `(app)/searches/[id]/page.tsx`: the funnel (fetched, passed the filters, sent to the AI, leads) and the list of its leads with level badges and scores.
 
 **Done when:** the numbers match the database and each lead opens its review page.
 
@@ -209,7 +213,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 03 Login
 - [x] 04 Keep-alive cron
 - [x] 05 Bluesky adapter
-- [ ] 06 Filters and tests
+- [x] 06 Filters and tests
 - [ ] 07 Presets
 - [ ] 08 AI judge
 - [ ] 09 Measure the judge

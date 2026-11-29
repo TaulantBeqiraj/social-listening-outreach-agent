@@ -97,6 +97,11 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Finding:** `"we just had a baby"` found 6 posts in 30 days.
 - **Consequence:** Each life event needs several phrases and a wide time window.
 
+### Filter order: newest post per author comes after links and hashtags (29 Nov)
+- **Decision:** The free filters run in this order: time window, already stored, duplicates, links, too many hashtags, newest post per author, cap at 40.
+- **Why:** If "newest per author" ran first, an author whose newest post has a link would lose their older, good post as well. Running it after the link and hashtag filters keeps the best post that is still usable. Two tests prove the order matters.
+- **Consequence:** Authors are identified by the Bluesky DID, not the handle, because broken accounts all share the handle `handle.invalid` and would be merged into one person.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -112,6 +117,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - Before writing the rule for GIF posts, Claude Code searched real posts to see how Bluesky stores them. GIFs look exactly like link cards, so the filter in step 06 would have removed every "we just had a baby" post with a GIF. It then limited the exception to the one host it had seen in the live data.
 - Claude Code compared quoted and unquoted search phrases with numbers from real searches instead of guessing: for "we just had a baby", 6 of 6 results contained the phrase when quoted, against 6 of 144 unquoted. The same test showed that quoted phrases give very few posts, so each life event needs several phrases.
 - When Claude Code planned the test fixtures, it questioned the plan it was given and raised the privacy problem of publishing real people's posts, which led me to reword them.
+- To check that the filter-order tests really protect the order, Claude Code temporarily moved "newest per author" ahead of the link filter and confirmed that both order tests failed, then restored the file. It also noticed that a repeat search could create a second lead for the same person, which led to the 30-day rule in step 10.
 
 
 ## Where AI got things wrong
@@ -122,6 +128,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - The plan for the Bluesky adapter said that plain `node` could run my test script. It missed that the Bluesky library breaks under Node's default module format, and I only found out by running the script. The fix was to add `tsx` for running scripts and set `"type": "module"` in `package.json`, and I checked the deployed app afterwards.
 - The first version of the Bluesky login code could log in twice when two searches started at the same moment. Claude Code found this when it read its own code again, before any search ran in production, and fixed it by sharing one pending login between the two calls.
 - `PLAN.md` said to save about 40 real Bluesky posts as test fixtures with anonymised handles. Claude Code pointed out that changing the handle does not anonymise a post, because the exact text finds the author, and some of these people had just lost a parent. The repository is public, so the test fixtures will be reworded in step 09 and will contain no real names, handles or links. Until then the tests use only posts I made up.
+- `PLAN.md` listed "newest post per author" before the link and hashtag filters. Claude Code pointed out that this would remove an author's good older post whenever their newest post had a link, so I changed the order and added tests for it.
 
 
 ## What I would build next with another month
