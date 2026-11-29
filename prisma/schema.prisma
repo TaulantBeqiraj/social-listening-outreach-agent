@@ -1,0 +1,84 @@
+// The database model. After changing it, run "npx prisma migrate dev" and "npx prisma generate".
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  // The connection URLs are in prisma.config.ts and src/lib/prisma.ts.
+  provider = "postgresql"
+}
+
+enum LifeEvent {
+  new_baby
+  new_home
+  loss_of_parent
+  new_business
+  other
+}
+
+enum Level {
+  normal
+  sensitive
+  do_not_contact
+}
+
+enum LeadStatus {
+  new
+  approved
+  contacted
+  dismissed
+}
+
+enum SearchStatus {
+  running
+  done
+  failed
+}
+
+model Search {
+  id            String       @id @default(uuid())
+  // Supabase auth user id. The users live in Supabase's own schema, so there is no relation.
+  userId        String       @db.Uuid
+  keywords      String[]
+  lifeEvent     LifeEvent?
+  sinceDays     Int
+  status        SearchStatus @default(running)
+  fetchedCount  Int          @default(0)
+  filteredCount Int          @default(0)
+  leadCount     Int          @default(0)
+  error         String?
+  createdAt     DateTime     @default(now())
+  leads         Lead[]
+}
+
+model Lead {
+  id               String     @id @default(uuid())
+  searchId         String
+  search           Search     @relation(fields: [searchId], references: [id], onDelete: Cascade)
+  platform         String
+  postUri          String
+  postUrl          String
+  authorHandle     String
+  authorName       String?
+  text             String
+  postedAt         DateTime
+  lifeEvent        LifeEvent
+  score            Int
+  level            Level
+  reason           String
+  suggestedMessage String?
+  finalMessage     String?
+  status           LeadStatus @default(new)
+  // Supabase auth user id of the person who reviewed the lead.
+  reviewedBy       String?    @db.Uuid
+  reviewedAt       DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  // The same post can only become one lead, whichever search finds it.
+  @@unique([platform, postUri])
+  // Postgres does not index foreign keys by itself.
+  @@index([searchId])
+}

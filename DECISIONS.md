@@ -36,6 +36,27 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Decision:** Search with `lang=en`; messages written for a US audience.
 - **Why:** Confirmed by the company.
 
+### Supabase Data API turned off, no row-level security (29 Nov)
+- **Decision:** The Data API is turned off in the Supabase project settings (confirmed in the dashboard). Row-level security is not added to the migration.
+- **Why:** Tables created by Prisma have no row-level security, and the publishable key is visible in the browser. With the Data API off, the tables cannot be reached from the browser, so RLS is not needed for that. All data access goes through Prisma on the server. Login is a separate service and is not affected.
+- **Consequence:** This is a dashboard setting, not code. A new Supabase project must have it turned off by hand, and turning it back on would need the tables to be protected first.
+
+### Dismiss remembers a post, Delete forgets it (29 Nov)
+- **Decision:** A deleted lead is removed completely. Nothing records that it existed.
+- **Why:** Privacy: a person who asks to be removed, or a reviewer who wants a post gone, gets it gone.
+- **Consequence:** A later search can find a deleted post again. "Dismiss" is the action that stops a post from coming back: step 10 must skip posts that already exist as leads, including dismissed ones (the "already stored" filter).
+
+### Stay on Prisma 7.10.1, audit warnings left open (29 Nov)
+- **Decision:** Keep Prisma 7.10.1 and do not apply the `npm audit` fix or the suggested update.
+- **Why:** The offered audit fix downgrades Prisma to 6, and the suggested update, 8.0.0-rc.36, is a release candidate.
+
+### Database TLS: app verified, Prisma CLI not (29 Nov)
+- **Decision:** The app verifies the database server against Supabase's CA certificate (`prisma/supabase-ca.crt`). The Prisma CLI uses `sslaccept=accept_invalid_certs` (set only in `prisma.config.ts`): encrypted but unverified.
+- **Why:** With verification on, the CLI on macOS rejected the real certificate (`P1011`), while the app's driver accepted it. The likely cause is Apple's certificate rules (an inference, not tested).
+- **Known weakness:** Someone able to intercept the network during a CLI command could pose as the database. This includes Prisma Studio, which uses a different driver that ignores `sslaccept` and does not check the certificate with `sslmode=require`.
+- **Mitigation:** Run migrations and Studio only from a trusted network.
+- **Fix:** Run migrations from a Linux CI job, with verification turned back on. Not tried yet.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)

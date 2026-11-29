@@ -28,7 +28,7 @@ Every part of this code must be easy to read, explain and change. That matters m
 | Framework | Next.js (App Router), TypeScript, server actions and route handlers |
 | UI | Tailwind CSS + shadcn/ui |
 | Database | Supabase Postgres, accessed **only through Prisma** |
-| ORM | Prisma (schema in `prisma/schema.prisma`, migrations with `prisma migrate`) |
+| ORM | Prisma 7 with the `@prisma/adapter-pg` driver adapter (schema in `prisma/schema.prisma`, migrations with `prisma migrate`) |
 | Auth | Supabase Auth (email + password) with `@supabase/ssr` |
 | Bluesky | `@atproto/api` (official client), login with an app password |
 | AI | Vercel AI SDK (`ai`) + `@ai-sdk/google` (Gemini free tier), `generateObject` with Zod schemas |
@@ -104,14 +104,14 @@ The pipeline (each step is a separate, testable function):
 - Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
 - Limits live as named constants in one place (for example `MAX_PAGES = 3`, `MAX_POSTS_TO_AI = 40`, `MIN_SCORE = 60`, `MAX_CONCURRENT_AI_CALLS = 3`), each with a comment explaining why.
 - Prisma: one client instance in `src/lib/prisma.ts`, reused across hot reloads in development.
-- Use the pooled Supabase connection string for the app and the direct one for migrations.
+- Use the transaction pooler (port 6543) for the app and the session pooler (port 5432) for migrations. The direct database host is IPv6-only.
 
 ## Environment variables
 
 | Variable | Used for |
 | --- | --- |
 | `DATABASE_URL` | Prisma, pooled Supabase connection (app runtime) |
-| `DIRECT_URL` | Prisma, direct Supabase connection (migrations) |
+| `DIRECT_URL` | Prisma, Supabase session pooler (migrations and Studio) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Auth |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Auth (older projects call it the anon key) |
 | `SUPABASE_SECRET_KEY` | Only in `scripts/` (creating the demo user), never in app code |
@@ -130,4 +130,5 @@ Fill these in during step 1 and keep them correct:
 - `npm run lint`
 - `npm run test`
 - `npx prisma migrate dev`
+- `npx prisma generate` (run after every migration; Prisma 7 does not do it for you)
 - `npx prisma studio`
