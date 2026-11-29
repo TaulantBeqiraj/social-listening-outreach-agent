@@ -80,8 +80,9 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Consequence:** It may not be enough. I rely on Supabase's warning email, sent before a pause.
 
 ### Bluesky app password login (29 Nov)
-- **Decision:** Log in with an app password, although the `@atproto/api` README marks this method as deprecated in favour of OAuth.
-- **Why:** It was the approved approach, and OAuth is a larger change.
+- **Decision:** The server logs in to Bluesky with one app password. The `@atproto/api` README marks this method as deprecated in favour of OAuth.
+- **Why:** OAuth is meant for apps that act on behalf of many users, who each sign in and give permission. This app has one server-side account that only reads public posts and never writes to Bluesky, so there is no user to authorize. An app password can be revoked at any time and cannot change the account's settings.
+- **Trade-off:** The README suggests the method may be removed in the future. If the app grew to act for other accounts, OAuth would be the right choice.
 
 ### Search the exact phrase, in quotes (29 Nov)
 - **Decision:** Life-event phrases are searched with quotes around them.
@@ -108,6 +109,8 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 
 - While setting up the database, Claude Code found two problems before they could cost me time: the direct Supabase host only has an IPv6 address, which my machine could not reach, so I switched migrations to the session pooler, and the latest version of Prisma on npm was a release candidate, so I pinned the exact stable version instead.
 - While building the login, Claude Code noticed that this version of Next.js calls the session file `proxy.ts` and not `middleware.ts`, and it pointed out that layouts do not run again on client-side navigation. Because of that, every protected page checks the user itself.
+- Before writing the rule for GIF posts, Claude Code searched real posts to see how Bluesky stores them. GIFs look exactly like link cards, so the filter in step 06 would have removed every "we just had a baby" post with a GIF. It then limited the exception to the one host it had seen in the live data.
+- Claude Code compared quoted and unquoted search phrases with numbers from real searches instead of guessing: for "we just had a baby", 6 of 6 results contained the phrase when quoted, against 6 of 144 unquoted. The same test showed that quoted phrases give very few posts, so each life event needs several phrases.
 
 
 ## Where AI got things wrong
@@ -115,6 +118,8 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - The plan assumed that the Prisma command line tool could verify the database's SSL certificate the same way the app does. When I tested it, the tool rejected even the correct Supabase certificate on my Mac, so the assumption was wrong. The app still verifies the certificate, but migrations and Prisma Studio connect encrypted without verifying the server. I wrote this down as a known weakness and I run them only from a network I trust. The better fix would be to run migrations from a Linux CI job, which I would build with more time.
 - The first version of `CLAUDE.md` told me to use Supabase's direct connection for migrations. That host only has an IPv6 address on the free plan, so my machine could not reach it, and Claude Code caught it before the first migration ran. I now use the session pooler for migrations, and `CLAUDE.md` says so.
 - `PLAN.md`, which I drafted together with Claude in the chat, asked for both a server and a browser Supabase client for step 03. When Claude Code made its plan for the step, it showed that nothing would use the browser client, because login and logout run as server actions. I dropped it and updated `PLAN.md` and `CLAUDE.md` so the docs match the code.
+- The plan for the Bluesky adapter said that plain `node` could run my test script. It missed that the Bluesky library breaks under Node's default module format, and I only found out by running the script. The fix was to add `tsx` for running scripts and set `"type": "module"` in `package.json`, and I checked the deployed app afterwards.
+- The first version of the Bluesky login code could log in twice when two searches started at the same moment. Claude Code found this when it read its own code again, before any search ran in production, and fixed it by sharing one pending login between the two calls.
 
 
 ## What I would build next with another month
