@@ -77,6 +77,7 @@ src/
       bluesky.ts                   the only adapter for now
     pipeline/
       run-search.ts                fetch -> filter -> judge -> draft -> save
+      draft-leads.ts               which leads get a draft during a search
       filters.ts                   free code filters (pure functions)
       presets.ts                   first-person phrases per life event
     ai/
@@ -140,3 +141,4 @@ Fill these in during step 1 and keep them correct:
 - `npx tsx --env-file=.env scripts/try-bluesky.ts "..."` (scripts run with tsx, so they can use `@/` imports)
 - `npx tsx --env-file=.env scripts/save-fixtures.ts` (fetches real posts into a file outside the repository, as material for fixtures; delete that file afterwards)
 - `npx tsx --env-file=.env scripts/judge-fixtures.ts` (runs the AI judge twice on `tests/fixtures/` and compares it with the labels; uses the free-tier quota)
+- `npx tsx --env-file=.env scripts/draft-fixtures.ts` (prints a draft for every fixture lead that may be contacted, slowly, to stay under 15 requests per minute; uses the free-tier quota)

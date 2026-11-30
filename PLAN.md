@@ -151,7 +151,7 @@ Map these colours to the shadcn theme variables in `globals.css` instead of hard
 
 ### Step 11: Message drafts
 
-Write the draft prompt and `src/lib/ai/draft.ts`. Rules: reply to what the person actually said, warm and short (2 to 3 sentences), no insurance, prices, products or links, no private details from the post, no fake claims of a personal connection. `sensitive` = a short condolence only. `do_not_contact` = never called. Draft only leads with score of at least `MIN_SCORE`. Generate drafts one after another or with at most `MAX_CONCURRENT_AI_CALLS` at the same time, so a search with many leads stays under the limit of 15 requests per minute. If a draft still fails after the retry from step 08, save the lead without a draft and let the review screen show a Regenerate button instead of failing the whole search. Add the `regenerate` action.
+Write the draft prompt and `src/lib/ai/draft.ts`. Rules: reply to what the person actually said, warm and short (2 to 3 sentences), no insurance, prices, products or links, no private details from the post, no fake claims of a personal connection. `sensitive` = a short condolence only. `do_not_contact` = never called. Draft only leads with score of at least `MIN_SCORE`. Generate drafts with at most `MAX_CONCURRENT_AI_CALLS` at the same time. That alone does not keep a search under the limit of 15 requests per minute, because it limits calls running at once, not calls started per minute. So one search drafts only the `MAX_DRAFTS_PER_SEARCH` (12) highest-scoring leads: with 2 judge requests that is 14. The others are saved without a draft. If a draft still fails after the retry from step 08, save the lead without a draft and let the review screen show a Regenerate button instead of failing the whole search. Add the `regenerate` action.
 
 **Done when:** you have read 20 drafts and none of them sells or repeats private details. Note one bad draft and how you fixed it in `DECISIONS.md`.
 
@@ -176,6 +176,8 @@ Build `(app)/leads/page.tsx`: all leads, newest first, filters for status, life 
 ### Step 15: Lead review screen
 
 Build `(app)/leads/[id]/page.tsx`: the post as written with a link to the original, the AI reason, the level badge, and the editable message. Actions: Copy and open post (copies `finalMessage`, opens the post, sets status to approved), Mark as contacted, Dismiss, Regenerate, Delete. `do_not_contact` shows the reason instead of a message, with only Dismiss and Delete. `sensitive` shows a warning above the message. Add a short note about Bluesky's community guidelines on spam, with a link.
+
+Regenerate clears `finalMessage`, so the screen must ask for confirmation before regenerating whenever `finalMessage` is not empty. A person's edit is never lost silently. Regenerating an `approved` lead also sets it back to `new`, because nobody has reviewed the new message, and the screen must tell the user this.
 
 **Done when:** every action works and updates the status, reviewedBy and reviewedAt correctly.
 

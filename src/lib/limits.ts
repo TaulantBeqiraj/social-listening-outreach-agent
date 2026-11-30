@@ -15,15 +15,15 @@ export const MAX_HASHTAGS = 3;
 // within the free tier's request limits.
 export const MAX_POSTS_TO_AI = 40;
 
-// AI calls running at the same time. The free Gemini tier allows 15 requests per
-// minute and 500 per day, so calls must not all start at once.
+// AI calls running at the same time, so calls do not all start at once. This does
+// not limit requests per minute: MAX_DRAFTS_PER_SEARCH does that.
 export const MAX_CONCURRENT_AI_CALLS = 3;
 
 // Posts judged in one AI request: 40 posts take only 2 requests.
 export const JUDGE_BATCH_SIZE = 20;
 
-// Wait before the one retry after a rate-limit error. Short, because a person is
-// waiting for the search to finish.
+// Wait before the one retry after a rate limit (429) or a busy server (503).
+// Short, because a person is waiting for the search to finish.
 export const AI_RETRY_WAIT_MS = 5_000;
 
 // One hanging AI call must not use up the whole time of a server function.
@@ -47,9 +47,35 @@ export const MAX_KEYWORD_LENGTH = 100;
 // The judge treats events older than 30 days as not recent, so older posts are no use.
 export const MAX_SINCE_DAYS = 30;
 
-// Time for all Bluesky searching of one search. With the AI calls (about 65 seconds
-// at worst) it must stay well under the page's maxDuration.
+// Time for all Bluesky searching of one search. With judging (about 65 seconds at
+// worst) and drafting (about 95) it must stay under the page's maxDuration.
 export const FETCH_TIME_LIMIT_MS = 60_000;
 
 // Login has its own limit, because one login is shared by several searches.
 export const BLUESKY_LOGIN_TIMEOUT_MS = 10_000;
+
+// Drafts written during one search, highest scores first. With 2 judge requests
+// this is 14, under the free tier's 15 requests per minute. The other leads get a
+// draft later through "regenerate".
+export const MAX_DRAFTS_PER_SEARCH = 12;
+
+// No new drafts are started after this time, so a slow AI cannot use up the whole
+// server function.
+export const DRAFT_TIME_LIMIT_MS = 30_000;
+
+// Bluesky's limit for a post, so a draft can be sent as one reply.
+export const MAX_DRAFT_LENGTH = 300;
+
+// What the prompt asks for. Lower than the limit, so few drafts are rejected.
+export const DRAFT_TARGET_LENGTH = 280;
+
+// A draft with one of these words is rejected: it may be selling. Matched as whole
+// words, in any case, also with a final "s".
+export const BANNED_DRAFT_WORDS = [
+  "insurance",
+  "policy",
+  "policies",
+  "premium",
+  "quote",
+  "amanet",
+];

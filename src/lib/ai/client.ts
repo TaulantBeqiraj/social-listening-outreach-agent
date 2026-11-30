@@ -29,8 +29,13 @@ export type AIError = "rate_limit" | "invalid_output" | "failed";
 export type AIResult<T> =
   { ok: true; value: T } | { ok: false; error: AIError };
 
-function isRateLimit(error: unknown) {
-  return APICallError.isInstance(error) && error.statusCode === 429;
+function hasStatus(error: unknown, status: number) {
+  return APICallError.isInstance(error) && error.statusCode === status;
+}
+
+// Both usually pass after a moment: 429 is the rate limit, 503 a busy server.
+function isRetryable(error: unknown) {
+  return hasStatus(error, 429) || hasStatus(error, 503);
 }
 
 function toFailure(error: unknown): { ok: false; error: AIError } {
@@ -40,7 +45,7 @@ function toFailure(error: unknown): { ok: false; error: AIError } {
   const status = APICallError.isInstance(error) ? error.statusCode : undefined;
   console.error("AI call failed:", name, status ?? "");
 
-  if (isRateLimit(error)) return { ok: false, error: "rate_limit" };
+  if (hasStatus(error, 429)) return { ok: false, error: "rate_limit" };
   if (
     NoObjectGeneratedError.isInstance(error) ||
     NoOutputGeneratedError.isInstance(error)
@@ -56,7 +61,7 @@ export async function callAI<T>(call: () => Promise<T>): Promise<AIResult<T>> {
   try {
     return { ok: true, value: await call() };
   } catch (error) {
-    if (!isRateLimit(error)) return toFailure(error);
+    if (!isRetryable(error)) return toFailure(error);
   }
 
   await new Promise((resolve) => setTimeout(resolve, AI_RETRY_WAIT_MS));

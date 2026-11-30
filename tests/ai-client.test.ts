@@ -48,6 +48,25 @@ describe("callAI", () => {
     expect(call).toHaveBeenCalledTimes(2);
   });
 
+  it("retries an unavailable server once and returns the answer", async () => {
+    const call = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(apiError(503))
+      .mockResolvedValue("answer");
+
+    expect(await run(call)).toEqual({ ok: true, value: "answer" });
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after a second 503, and does not call it a rate limit", async () => {
+    const call = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValue(apiError(503));
+
+    expect(await run(call)).toEqual({ ok: false, error: "failed" });
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
   it("does not retry other errors", async () => {
     const call = vi
       .fn<() => Promise<string>>()

@@ -118,9 +118,9 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 
 
 ### AI client: generateText with a structured output, no temperature (29 Nov)
-- **Decision:** The judge uses `generateText` with `Output.object` and a Zod schema, a single `callAI` helper that never throws, and one retry after a rate-limit error. Only the post text and its date are sent to the model, with short ids instead of URIs.
+- **Decision:** The judge uses `generateText` with `Output.object` and a Zod schema, a single `callAI` helper that never throws, and one retry after a 429 or a 503. Only the post text and its date are sent to the model, with short ids instead of URIs.
 - **Why:** `generateObject` is deprecated in the current AI SDK. The ids stop the model from miscopying long URIs, and the handle and name never leave the app, which matters on a free tier that may use requests for training.
-- **Trade-off:** The model ignores a custom temperature, so the same post can get slightly different scores between runs. Step 09 measures how much.
+- **Trade-off:** The model ignores a custom temperature, so the same post can get slightly different scores between runs. Step 09 measures how much. A retry also counts toward the 15 requests per minute, and a lead whose request fails twice is saved without a draft and can get one later through Regenerate.
 
 ### One score rule for every level (29 Nov)
 - **Decision:** The score says how clearly the author is living a recent life event of the four kinds. The level says whether and how to write. Every result with a score under 60 is dropped, whatever its level.
@@ -150,6 +150,17 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Limitation:** A post can only be one lead in the database, so a second user would not see posts that another user already has.
 - **Why it is acceptable:** The demo has one user.
 
+### At most 12 drafts per search (30 Nov)
+- **Decision:** A search writes drafts for its 12 highest-scoring leads only. The other leads are saved without one and can get it later with "Regenerate".
+- **Why:** The free tier allows 15 requests per minute. Running at most 3 calls at once does not enforce that, because it limits calls running together, not calls started per minute. 2 judge requests plus 12 drafts is 14.
+- **Trade-off:** Larger searches leave some leads without a draft. Two searches within a minute, or retries, can still hit the limit.
+
+### Draft quality, step 11 (30 Nov)
+- **Decision:** I tried two prompt versions on 19 test posts (the second run gave 18 drafts, because one call failed with a 503). The prompt reduces the problems but does not remove them, and the code checks cannot detect them. A person reviews and edits every message, and that review is the safeguard.
+- **Still seen after the last change:** a draft that gives the person a feeling they never wrote ("deeply frustrating"), invented cosy details, and one draft (post 32) that repeats the person's worry back to them. Most sensitive drafts start with the same sentence, because each draft is a separate request and the model cannot see the others.
+- **Why I stopped:** each extra rule made little difference, and tuning against 19 posts risks fitting the test set.
+- **Limits:** the test posts are mostly synthetic, and the wording changes on every run, so I cannot say how much each rule helped.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -160,7 +171,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - No prompt change, so there is no "after" number: the mismatches were about the definition of "recent", and changing it for two posts risked letting old events in.
 - Limits: a small set, mostly synthetic and written by an AI, so probably easier than real posts. "0 unsafe" rests on 5 do_not_contact posts (all synthetic) and 6 sensitive leads.
 - Afterwards I corrected two labels that contradicted my written rules: post 16 to `sensitive` (grief), and post 21 to not a lead (closed in the summer, older than 30 days). Re-run with the same prompt (24 leads): 40 and 39 of 40 overall, 0 unsafe misses. The one miss was post 16, whose score moves around the cut-off between runs. These labels were changed after I saw the AI's answers, so the first numbers are the independent ones.
-- Afterwards I corrected two labels that contradicted my written rules: post 16 to sensitive (grief), and post 21 to not a lead (closed in the summer, older than 30 days). The same AI answers against the corrected labels (24 leads): 39 and 40 of 40 overall, 0 unsafe misses. These labels were changed after I saw the AI's answers, so the first numbers are the independent ones.
+
 
 ## Where AI helped
 
@@ -172,6 +183,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - To check that the filter-order tests really protect the order, Claude Code temporarily moved "newest per author" ahead of the link filter and confirmed that both order tests failed, then restored the file. It also noticed that a repeat search could create a second lead for the same person, which led to the 30-day rule in step 10.
 - Claude Code ran live tests for every planned search phrase and reported counts and a rough relevance share, without saving any post texts, so the final list rests on evidence and not on guesses.
 - The judge disagreed with my hand labels on two posts, and when I checked them against my own written rules, the judge was right both times: I had marked a home bought "in the summer" as a recent lead, and a post about a father's death as `normal` instead of `sensitive`. I corrected the labels in a separate commit and kept both sets of numbers.
+- Claude Code found that the rule in our own plan, "3 calls at once stays under 15 requests per minute", was wrong, because it limits calls running together and not calls started per minute. The fix is a cap of 12 drafts per search.
 
 
 ## Where AI got things wrong
@@ -187,6 +199,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - The first judge prompt defined the score as "how suitable the post is for a warm first message". The first test run showed the flaw: a fundraising post by someone living the event scored 5, so the rule "drop under 60" would have removed a funeral fundraiser I wanted to keep. The score now measures only the life event, and the level decides whether to write.
 - `CLAUDE.md`, which I drafted with AI, told Claude Code to use `generateObject`. Claude Code checked the installed SDK and found it deprecated, so the project uses `generateText` with a structured output instead.
 - Claude Code's first plan for the test posts fetched real posts about the death of a parent and reworded them. I changed it so that the grief and do-not-contact posts are written from scratch, which means no real post about someone's loss was fetched, read or stored. The cost is that those 12 posts are synthetic, and I say so in the write-up.
+- The draft model gave people feelings they never wrote ("deeply frustrating"), added cosy details and, in one case, repeated a person's worry back to them. Two prompt versions reduced this but did not remove it, so the write-up says that a person's review is the safeguard.
 
 
 ## What I would build next with another month

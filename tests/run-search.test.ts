@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getModel } from "@/lib/ai/client";
+import { draftMessage } from "@/lib/ai/draft";
 import { judgeBatch } from "@/lib/ai/judge";
-import { AUTHOR_COOLDOWN_DAYS, JUDGE_BATCH_SIZE } from "@/lib/limits";
+import {
+  AUTHOR_COOLDOWN_DAYS,
+  JUDGE_BATCH_SIZE,
+  MAX_DRAFTS_PER_SEARCH,
+} from "@/lib/limits";
 import { buildQueries, runPipeline } from "@/lib/pipeline/run-search";
 import type { NormalizedPost, SourceResult } from "@/lib/sources/types";
 
@@ -14,6 +19,7 @@ const db = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/lib/ai/client", () => ({ getModel: vi.fn() }));
 vi.mock("@/lib/ai/judge", () => ({ judgeBatch: vi.fn() }));
+vi.mock("@/lib/ai/draft", () => ({ draftMessage: vi.fn() }));
 
 const input = { keywords: ["we bought a house"], sinceDays: 30 };
 
@@ -74,6 +80,7 @@ beforeEach(() => {
   }));
   db.$transaction.mockImplementation(async (run) => run(db));
   vi.mocked(judgeBatch).mockImplementation(judgeWithScore(90));
+  vi.mocked(draftMessage).mockResolvedValue({ ok: true, value: "Congrats!" });
 });
 
 describe("buildQueries", () => {
@@ -102,7 +109,7 @@ describe("runPipeline", () => {
     expect(outcome).toEqual({
       searchId: "search1",
       status: "done",
-      error: null,
+      error: `Leads without a draft because of the draft limit, time limit or AI limit: ${40 - MAX_DRAFTS_PER_SEARCH}.`,
     });
     expect(savedSearch()).toMatchObject({
       fetchedCount: 47,
@@ -116,7 +123,27 @@ describe("runPipeline", () => {
     expect(db.lead.createMany.mock.lastCall?.[0].data[0]).toMatchObject({
       searchId: "search1",
       authorId: expect.stringMatching(/^did:plc:/),
+      suggestedMessage: "Congrats!",
     });
+  });
+
+  it("saves leads without a draft and notes each reason apart", async () => {
+    vi.mocked(draftMessage)
+      .mockResolvedValueOnce({ ok: false, error: "rejected" })
+      .mockResolvedValueOnce({ ok: false, error: "failed" });
+
+    const outcome = await runPipeline(
+      "user-a",
+      input,
+      sourceReturning({ posts: makePosts(3) }),
+    );
+
+    expect(outcome).toMatchObject({
+      status: "done",
+      error:
+        "Drafts rejected by the safety checks: 1. Drafts that could not be written: 1.",
+    });
+    expect(savedSearch()).toMatchObject({ leadCount: 3 });
   });
 
   it("drops results under the minimum score", async () => {

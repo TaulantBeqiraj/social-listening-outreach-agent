@@ -1,4 +1,4 @@
-// One search from start to end: fetch, filter, judge, save. The Search row holds
+// One search from start to end: fetch, filter, judge, draft, save. The Search row holds
 // the result, so a failure is stored there and not thrown to the caller.
 import type { LifeEvent } from "@/generated/prisma/enums";
 import { type AIError, getModel } from "@/lib/ai/client";
@@ -10,6 +10,7 @@ import {
   MAX_CONCURRENT_AI_CALLS,
   MIN_SCORE,
 } from "@/lib/limits";
+import { draftLeads } from "@/lib/pipeline/draft-leads";
 import { applyFilters } from "@/lib/pipeline/filters";
 import { quotePhrase } from "@/lib/pipeline/presets";
 import { prisma } from "@/lib/prisma";
@@ -236,13 +237,27 @@ export async function runPipeline(
     }
     const notJudged = posts.length - results.length;
     if (notJudged > 0) notes.push(`${notJudged} posts could not be judged.`);
+
+    // A missing draft never fails the search: the lead is saved without it.
+    const drafted = await draftLeads(toLeads(searchId, posts, results), model);
+    if (drafted.rejected > 0) {
+      notes.push(`Drafts rejected by the safety checks: ${drafted.rejected}.`);
+    }
+    if (drafted.skipped > 0) {
+      notes.push(
+        `Leads without a draft because of the draft limit, time limit or AI limit: ${drafted.skipped}.`,
+      );
+    }
+    if (drafted.failed > 0) {
+      notes.push(`Drafts that could not be written: ${drafted.failed}.`);
+    }
     const note = notes.join(" ") || null;
 
     // Together, so the counts never disagree with the saved leads.
     await prisma.$transaction(async (tx) => {
       // skipDuplicates: a search running at the same time may have saved a post.
       const { count } = await tx.lead.createMany({
-        data: toLeads(searchId, posts, results),
+        data: drafted.leads,
         skipDuplicates: true,
       });
       await tx.search.update({
