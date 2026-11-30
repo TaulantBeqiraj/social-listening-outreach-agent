@@ -1,22 +1,47 @@
-import { TestSearchButton } from "@/components/test-search-button";
+import { RecentSearches } from "@/components/recent-searches";
+import { SearchForm } from "@/components/search-form";
 import { requireUser } from "@/lib/auth";
+import { RECENT_SEARCHES_SHOWN } from "@/lib/limits";
+import { prisma } from "@/lib/prisma";
 
 // A search runs as a server action of this page, and this is its time limit in
 // seconds. At worst: 60 for Bluesky, 65 for judging, 95 for drafts, plus the
 // database. 300 is the most Vercel's Hobby plan allows with Fluid compute.
 export const maxDuration = 300;
 
-// Placeholder until the search page is built (step 12).
-export default async function Home() {
-  await requireUser();
+export default async function NewSearchPage() {
+  const user = await requireUser();
+
+  // Only this user's searches: Search stores no name to show whose search it was.
+  const searches = await prisma.search.findMany({
+    where: { userId: user.id },
+    orderBy: { createdAt: "desc" },
+    take: RECENT_SEARCHES_SHOWN,
+    select: {
+      id: true,
+      keywords: true,
+      lifeEvent: true,
+      sinceDays: true,
+      status: true,
+      fetchedCount: true,
+      filteredCount: true,
+      leadCount: true,
+      error: true,
+      createdAt: true,
+    },
+  });
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-      <h1 className="text-2xl font-semibold">
-        Social Listening Outreach Agent
-      </h1>
-      <p className="text-muted-foreground">Work in progress.</p>
-      <TestSearchButton />
+    <main className="mx-auto flex w-full max-w-280 flex-col gap-8 px-6 pt-8 pb-12">
+      <div>
+        <h1 className="text-[28px] font-semibold tracking-tight">New search</h1>
+        <p className="text-subtle-foreground mt-1">
+          Find people on Bluesky talking about a life event. Nothing is posted
+          or sent: a person reviews every lead.
+        </p>
+      </div>
+      <SearchForm />
+      <RecentSearches searches={searches} />
     </main>
   );
 }

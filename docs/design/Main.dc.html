@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#18181b}a:hover{color:#3f3f46}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #fafafa; font-family: 'Geist', system-ui, sans-serif; color: #18181b; font-size: 14px; line-height: 1.5">
+  <header style="background: #ffffff; border-bottom: 1px solid #e4e4e7">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+      <div style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 9-9"/><path d="M3 11a5 5 0 0 1 5-5"/><circle cx="4" cy="10" r="1"/><path d="M12 22a10 10 0 0 0 10-10"/></svg>
+        Outreach Agent
+      </div>
+      <nav style="display: flex; gap: 4px; flex-grow: 1">
+        <a href="Main.dc.html" style="padding: 8px 12px; border-radius: 6px; background: #f4f4f5; font-weight: 500; text-decoration: none">New search</a>
+        <a href="Leads.dc.html" style="padding: 8px 12px; border-radius: 6px; color: #52525b; text-decoration: none">Leads</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="color: #52525b">demo@outreach.app</span>
+        <button style="height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid #e4e4e7; background: #ffffff; font: inherit; font-weight: 500; color: #18181b">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 32px">
+    <div>
+      <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">New search</h1>
+      <p style="margin: 4px 0 0; color: #52525b">Find people on Bluesky talking about a life event. Nothing is posted or sent: a person reviews every lead.</p>
+    </div>
+
+    <section style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-weight: 500">Life event</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #18181b; background: #18181b; color: #ffffff; font: inherit; font-weight: 500">New baby</button>
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4e4e7; background: #ffffff; color: #18181b; font: inherit">New home</button>
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4e4e7; background: #ffffff; color: #18181b; font: inherit">Loss of a parent</button>
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4e4e7; background: #ffffff; color: #18181b; font: inherit">New business</button>
+          <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4e4e7; background: #ffffff; color: #18181b; font: inherit">Custom</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <label for="phrases" style="font-weight: 500">Phrases and hashtags</label>
+        <div id="phrases" style="border: 1px solid #e4e4e7; border-radius: 8px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 6px; background: #f4f4f5">we just had a baby <button aria-label="Remove phrase" style="border: 0; background: none; padding: 2px; color: #71717a; font: inherit">✕</button></span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 6px; background: #f4f4f5">I just had a baby <button aria-label="Remove phrase" style="border: 0; background: none; padding: 2px; color: #71717a; font: inherit">✕</button></span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 6px; background: #f4f4f5">our baby was born <button aria-label="Remove phrase" style="border: 0; background: none; padding: 2px; color: #71717a; font: inherit">✕</button></span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 6px; background: #f4f4f5">my wife gave birth <button aria-label="Remove phrase" style="border: 0; background: none; padding: 2px; color: #71717a; font: inherit">✕</button></span>
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 6px; background: #f4f4f5">we're expecting <button aria-label="Remove phrase" style="border: 0; background: none; padding: 2px; color: #71717a; font: inherit">✕</button></span>
+          <input aria-label="Add a phrase" placeholder="Add a phrase or #hashtag" style="flex: 1 1 180px; border: 0; outline: none; font: inherit; padding: 4px; min-width: 0">
+        </div>
+        <span style="color: #71717a; font-size: 13px">First-person phrases find people living the event, not news or ads about it.</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="window" style="font-weight: 500">Time window</label>
+          <select id="window" style="height: 40px; padding: 0 12px; border: 1px solid #e4e4e7; border-radius: 8px; font: inherit; background: #ffffff; min-width: 180px">
+            <option>Last 14 days</option>
+            <option>Last 7 days</option>
+            <option>Last 30 days</option>
+          </select>
+        </div>
+        <div style="flex-grow: 1"></div>
+        <span style="color: #71717a; font-size: 13px">Bluesky · English · up to 300 posts</span>
+        <button style="height: 44px; padding: 0 20px; border-radius: 8px; border: 0; background: #18181b; color: #ffffff; font: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 8px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          Run search
+        </button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600">Recent searches</h2>
+      <div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; overflow-x: auto">
+        <table style="width: 100%; border-collapse: collapse; min-width: 720px">
+          <thead>
+            <tr style="text-align: left; color: #52525b; font-size: 13px">
+              <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7">Search</th>
+              <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7">Ran</th>
+              <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7">Fetched → filtered → leads</th>
+              <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7">Status</th>
+              <th style="padding: 12px 16px; border-bottom: 1px solid #e4e4e7"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><div style="font-weight: 500">New baby</div><div style="color: #71717a; font-size: 13px">5 phrases · last 14 days</div></td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; color: #52525b">Today, 10:42</td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; font-variant-numeric: tabular-nums">[N] → [N] → [N]</td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><span style="padding: 2px 8px; border-radius: 999px; background: #f4f4f5; font-size: 12px; font-weight: 500">Done</span></td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; text-align: right"><a href="Leads.dc.html">View leads</a></td>
+            </tr>
+            <tr>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><div style="font-weight: 500">Loss of a parent</div><div style="color: #71717a; font-size: 13px">4 phrases · last 14 days</div></td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; color: #52525b">Today, 09:15</td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; font-variant-numeric: tabular-nums">[N] → [N] → [N]</td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><span style="padding: 2px 8px; border-radius: 999px; background: #f4f4f5; font-size: 12px; font-weight: 500">Done</span></td>
+              <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; text-align: right"><a href="Leads.dc.html">View leads</a></td>
+            </tr>
+            <tr>
+              <td style="padding: 14px 16px"><div style="font-weight: 500">Custom</div><div style="color: #71717a; font-size: 13px">"closed on our house" · last 7 days</div></td>
+              <td style="padding: 14px 16px; color: #52525b">Yesterday, 18:03</td>
+              <td style="padding: 14px 16px; color: #71717a">—</td>
+              <td style="padding: 14px 16px"><span style="padding: 2px 8px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 500">Failed</span></td>
+              <td style="padding: 14px 16px; color: #52525b; font-size: 13px; text-align: right">AI limit reached, try again later</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

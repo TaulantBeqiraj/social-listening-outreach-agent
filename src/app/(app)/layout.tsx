@@ -1,3 +1,4 @@
+import { Rss } from "lucide-react";
 import { signOut } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
@@ -9,15 +10,23 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <>
-      <header className="flex items-center justify-end gap-3 border-b p-3">
-        <span className="text-muted-foreground truncate text-sm">
-          {user.email}
-        </span>
-        <form action={signOut}>
-          <Button type="submit" variant="outline" size="sm">
-            Sign out
-          </Button>
-        </form>
+      <header className="bg-card border-b">
+        <div className="mx-auto flex max-w-280 flex-wrap items-center gap-6 px-6 py-3">
+          <div className="flex grow items-center gap-2 text-[15px] font-semibold">
+            <Rss className="size-5" aria-hidden="true" />
+            Outreach Agent
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-subtle-foreground truncate">
+              {user.email}
+            </span>
+            <form action={signOut}>
+              <Button type="submit" variant="outline" className="h-9 px-3.5">
+                Sign out
+              </Button>
+            </form>
+          </div>
+        </div>
       </header>
       {children}
     </>

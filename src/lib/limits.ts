@@ -44,6 +44,9 @@ export const MAX_KEYWORDS = 8;
 
 export const MAX_KEYWORD_LENGTH = 100;
 
+// Searches listed on the new search page. Older ones stay reachable through their leads.
+export const RECENT_SEARCHES_SHOWN = 10;
+
 // The judge treats events older than 30 days as not recent, so older posts are no use.
 export const MAX_SINCE_DAYS = 30;
 

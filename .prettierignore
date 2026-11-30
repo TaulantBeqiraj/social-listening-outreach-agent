@@ -2,3 +2,5 @@
 package-lock.json
 # Keep the hand-written documents as they are
 *.md
+# Design mockups, kept exactly as they were exported
+docs/design/

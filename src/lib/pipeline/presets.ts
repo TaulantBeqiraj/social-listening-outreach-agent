@@ -28,6 +28,15 @@ export const PRESETS: Record<Exclude<LifeEvent, "other">, string[]> = {
   ],
 };
 
+// The names people see. One place, so every screen says the same.
+export const LIFE_EVENT_LABELS: Record<LifeEvent, string> = {
+  new_baby: "New baby",
+  new_home: "New home",
+  loss_of_parent: "Loss of a parent",
+  new_business: "New business",
+  other: "Other",
+};
+
 // Quotes make Bluesky search the exact phrase. This is the only place that adds them.
 export function quotePhrase(phrase: string) {
   return `"${phrase}"`;

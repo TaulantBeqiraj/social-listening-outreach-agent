@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leads inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#18181b}a:hover{color:#3f3f46}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #fafafa; font-family: 'Geist', system-ui, sans-serif; color: #18181b; font-size: 14px; line-height: 1.5">
+  <header style="background: #ffffff; border-bottom: 1px solid #e4e4e7">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+      <div style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 9-9"/><path d="M3 11a5 5 0 0 1 5-5"/><circle cx="4" cy="10" r="1"/><path d="M12 22a10 10 0 0 0 10-10"/></svg>
+        Outreach Agent
+      </div>
+      <nav style="display: flex; gap: 4px; flex-grow: 1">
+        <a href="Main.dc.html" style="padding: 8px 12px; border-radius: 6px; color: #52525b; text-decoration: none">New search</a>
+        <a href="Leads.dc.html" style="padding: 8px 12px; border-radius: 6px; background: #f4f4f5; font-weight: 500; text-decoration: none">Leads</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <span style="color: #52525b">demo@outreach.app</span>
+        <button style="height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid #e4e4e7; background: #ffffff; font: inherit; font-weight: 500; color: #18181b">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div>
+        <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Leads</h1>
+        <p style="margin: 4px 0 0; color: #52525b">Every lead from every search, newest first. Open one to review its message.</p>
+      </div>
+      <div style="display: flex; gap: 8px; color: #52525b; font-size: 13px">
+        <span><strong style="color: #18181b">[N]</strong> new</span>
+        <span>·</span>
+        <span><strong style="color: #18181b">[N]</strong> approved</span>
+        <span>·</span>
+        <span><strong style="color: #18181b">[N]</strong> contacted</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="f-status" style="font-size: 13px; font-weight: 500">Status</label>
+        <select id="f-status" style="height: 36px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 8px; font: inherit; background: #ffffff; min-width: 140px"><option>New</option><option>Approved</option><option>Contacted</option><option>Dismissed</option><option>All</option></select>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="f-event" style="font-size: 13px; font-weight: 500">Life event</label>
+        <select id="f-event" style="height: 36px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 8px; font: inherit; background: #ffffff; min-width: 160px"><option>All events</option><option>New baby</option><option>New home</option><option>Loss of a parent</option><option>New business</option></select>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="f-level" style="font-size: 13px; font-weight: 500">Level</label>
+        <select id="f-level" style="height: 36px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 8px; font: inherit; background: #ffffff; min-width: 160px"><option>All levels</option><option>Normal</option><option>Sensitive</option><option>Do not contact</option></select>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="f-score" style="font-size: 13px; font-weight: 500">Minimum score</label>
+        <select id="f-score" style="height: 36px; padding: 0 10px; border: 1px solid #e4e4e7; border-radius: 8px; font: inherit; background: #ffffff; min-width: 120px"><option>60</option><option>70</option><option>80</option><option>90</option></select>
+      </div>
+      <button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: none; color: #52525b; font: inherit">Clear filters</button>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; min-width: 860px">
+        <thead>
+          <tr style="text-align: left; color: #52525b; font-size: 13px">
+            <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7; width: 140px">Level</th>
+            <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7">Post</th>
+            <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7; width: 130px">Event</th>
+            <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7; width: 70px; text-align: right">Score</th>
+            <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e4e4e7; width: 110px">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500">Normal</span></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><a href="Review.dc.html" style="text-decoration: none"><div style="font-weight: 500">@user1 <span style="color: #71717a; font-weight: 400">· 2 days ago</span></div><div style="color: #3f3f46">Our daughter was born on Tuesday and we are home now, tired and very happy. Thank you to everyone who sent food…</div></a></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; color: #3f3f46">New baby</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">92</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="padding: 2px 8px; border-radius: 999px; border: 1px solid #e4e4e7; font-size: 12px; font-weight: 500">New</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500">Normal</span></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><a href="Review.dc.html" style="text-decoration: none"><div style="font-weight: 500">@user2 <span style="color: #71717a; font-weight: 400">· 3 days ago</span></div><div style="color: #3f3f46">We just had a baby two weeks ago and I have never been this tired. Any tips for surviving the night feeds?</div></a></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; color: #3f3f46">New baby</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">88</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="padding: 2px 8px; border-radius: 999px; border: 1px solid #e4e4e7; font-size: 12px; font-weight: 500">New</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 500">Sensitive</span></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><a href="Review.dc.html" style="text-decoration: none"><div style="font-weight: 500">@user3 <span style="color: #71717a; font-weight: 400">· 1 day ago</span></div><div style="color: #3f3f46">My mom passed away last week. Still trying to understand that she is really gone.</div></a></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; color: #3f3f46">Loss of a parent</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">81</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="padding: 2px 8px; border-radius: 999px; border: 1px solid #e4e4e7; font-size: 12px; font-weight: 500">New</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 500; white-space: nowrap">Do not contact</span></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><a href="ReviewDnc.dc.html" style="text-decoration: none"><div style="font-weight: 500">@user4 <span style="color: #71717a; font-weight: 400">· 4 days ago</span></div><div style="color: #3f3f46">Still behind on bills after the funeral. If anyone can share my fundraiser, it would mean a lot…</div></a></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; color: #3f3f46">Loss of a parent</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; text-align: right; color: #71717a">—</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="padding: 2px 8px; border-radius: 999px; border: 1px solid #e4e4e7; font-size: 12px; font-weight: 500">New</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500">Normal</span></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5"><a href="Review.dc.html" style="text-decoration: none"><div style="font-weight: 500">@user5 <span style="color: #71717a; font-weight: 400">· 5 days ago</span></div><div style="color: #3f3f46">Just got the keys to our first home! Two years of saving and it finally happened.</div></a></td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; color: #3f3f46">New home</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">90</td>
+            <td style="padding: 14px 16px; border-bottom: 1px solid #f4f4f5; vertical-align: top"><span style="padding: 2px 8px; border-radius: 999px; background: #18181b; color: #ffffff; font-size: 12px; font-weight: 500">Approved</span></td>
+          </tr>
+          <tr>
+            <td style="padding: 14px 16px; vertical-align: top"><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500">Normal</span></td>
+            <td style="padding: 14px 16px"><a href="Review.dc.html" style="text-decoration: none"><div style="font-weight: 500">@user6 <span style="color: #71717a; font-weight: 400">· 6 days ago</span></div><div style="color: #3f3f46">Quit my job last month to start my own bakery. Opening day is Saturday and I'm terrified and thrilled.</div></a></td>
+            <td style="padding: 14px 16px; vertical-align: top; color: #3f3f46">New business</td>
+            <td style="padding: 14px 16px; vertical-align: top; text-align: right; font-variant-numeric: tabular-nums; font-weight: 500">85</td>
+            <td style="padding: 14px 16px; vertical-align: top"><span style="padding: 2px 8px; border-radius: 999px; background: #f4f4f5; color: #3f3f46; font-size: 12px; font-weight: 500">Contacted</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin: 0; color: #71717a; font-size: 13px">Example posts are placeholders written for this mockup. Handles in the real app link to the original post on Bluesky.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

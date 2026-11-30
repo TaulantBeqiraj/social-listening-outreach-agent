@@ -161,6 +161,15 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why I stopped:** each extra rule made little difference, and tuning against 19 posts risks fitting the test set.
 - **Limits:** the test posts are mostly synthetic, and the wording changes on every run, so I cannot say how much each rule helped.
 
+### A search keeps running when the user leaves the page (30 Nov)
+- **Decision:** The search runs inside the server action while the page waits for it. There is no background job, and the user may leave the page.
+- **Why:** Tested locally on the production build: the client hung up after 3 seconds, and the search still finished on the server 40 seconds later with its leads saved. Vercel's documentation says the same: a function is only stopped when the client disconnects if `supportsCancellation` is turned on, and this project does not turn it on. If the user moves to another page in the app, the form skips its redirect, so they are not pulled back when the search ends.
+- **Trade-off:** Next.js runs a browser tab's server actions one at a time, so Sign out waits until the search ends. The page says so. If the function is killed (by a deploy, or the 300-second limit), the search stays `running` for good. Not tested on Vercel itself.
+
+### Times shown in UTC (30 Nov)
+- **Decision:** The recent searches list shows times like "Nov 30, 18:33 UTC", not "Today, 10:42" as in the mockup.
+- **Why:** The page is rendered on the server, which does not know the reader's time zone. Showing local time would need client-side code for one column.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
