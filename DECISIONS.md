@@ -135,6 +135,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - Main mistakes: two posts about events more than a month old, which I counted as leads and the judge's 30-day rule did not.
 - No prompt change, so there is no "after" number: the mismatches were about the definition of "recent", and changing it for two posts risked letting old events in.
 - Limits: a small set, mostly synthetic and written by an AI, so probably easier than real posts. "0 unsafe" rests on 5 do_not_contact posts (all synthetic) and 6 sensitive leads.
+- Afterwards I corrected two labels that contradicted my written rules: post 16 to sensitive (grief), and post 21 to not a lead (closed in the summer, older than 30 days). The same AI answers against the corrected labels (24 leads): 39 and 40 of 40 overall, 0 unsafe misses. These labels were changed after I saw the AI's answers, so the first numbers are the independent ones.
 
 ## Where AI helped
 
@@ -145,6 +146,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - When Claude Code planned the test fixtures, it questioned the plan it was given and raised the privacy problem of publishing real people's posts, which led me to reword them.
 - To check that the filter-order tests really protect the order, Claude Code temporarily moved "newest per author" ahead of the link filter and confirmed that both order tests failed, then restored the file. It also noticed that a repeat search could create a second lead for the same person, which led to the 30-day rule in step 10.
 - Claude Code ran live tests for every planned search phrase and reported counts and a rough relevance share, without saving any post texts, so the final list rests on evidence and not on guesses.
+- The judge disagreed with my hand labels on two posts, and when I checked them against my own written rules, the judge was right both times: I had marked a home bought "in the summer" as a recent lead, and a post about a father's death as `normal` instead of `sensitive`. I corrected the labels in a separate commit and kept both sets of numbers.
 
 
 ## Where AI got things wrong
@@ -159,6 +161,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - The phrase list in `PLAN.md` was drafted from only three manual searches. When Claude Code tested every phrase against live data (30 days, counts only), 5 of the 16 planned phrases had to be dropped. "we're expecting" matched weather and sports and would have pushed real posts out of the 40 sent to the AI, and others returned almost nothing. I added tested replacements and recorded the counts.
 - The first judge prompt defined the score as "how suitable the post is for a warm first message". The first test run showed the flaw: a fundraising post by someone living the event scored 5, so the rule "drop under 60" would have removed a funeral fundraiser I wanted to keep. The score now measures only the life event, and the level decides whether to write.
 - `CLAUDE.md`, which I drafted with AI, told Claude Code to use `generateObject`. Claude Code checked the installed SDK and found it deprecated, so the project uses `generateText` with a structured output instead.
+- Claude Code's first plan for the test posts fetched real posts about the death of a parent and reworded them. I changed it so that the grief and do-not-contact posts are written from scratch, which means no real post about someone's loss was fetched, read or stored. The cost is that those 12 posts are synthetic, and I say so in the write-up.
 
 
 ## What I would build next with another month

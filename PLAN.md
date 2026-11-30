@@ -226,7 +226,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 06 Filters and tests
 - [x] 07 Presets
 - [x] 08 AI judge
-- [ ] 09 Measure the judge
+- [x] 09 Measure the judge
 - [ ] 10 Search pipeline
 - [ ] 11 Message drafts
 - [ ] 12 New search page
