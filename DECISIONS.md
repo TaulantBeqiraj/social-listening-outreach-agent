@@ -130,9 +130,11 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 
 ## Judge quality (step 09)
 
-- Labelled posts: _
-- First prompt: _ of _ matched my labels. Main mistakes: _
-- After one prompt change: _ of _ matched. What I changed: _
+- Labelled posts: 40 (25 leads, 15 not), labelled by hand before seeing any AI answer. 16 are reworded from real posts and 24 are synthetic, including all loss, do_not_contact and new_business posts.
+- First prompt, two runs: 38 of 40 matched on lead and level both times. Lead or not: 38 and 39 of 40. Level: 24 of 25. Life event: 25 of 25. Unsafe misses: 0. One post changed between runs.
+- Main mistakes: two posts about events more than a month old, which I counted as leads and the judge's 30-day rule did not.
+- No prompt change, so there is no "after" number: the mismatches were about the definition of "recent", and changing it for two posts risked letting old events in.
+- Limits: a small set, mostly synthetic and written by an AI, so probably easier than real posts. "0 unsafe" rests on 5 do_not_contact posts (all synthetic) and 6 sensitive leads.
 
 ## Where AI helped
 

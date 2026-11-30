@@ -2,7 +2,7 @@ import type { LifeEvent } from "@/generated/prisma/enums";
 
 // First-person phrases, because plain keywords like "new baby" mostly find ads and news.
 // The list comes from live searches, with the counts in DECISIONS.md.
-// Stored without quotes: the search step adds them.
+// Stored without quotes: quotePhrase adds them.
 // "other" has no preset, because there is nothing to suggest for it.
 export const PRESETS: Record<Exclude<LifeEvent, "other">, string[]> = {
   new_baby: ["we just had a baby", "I just had a baby", "my wife gave birth"],
@@ -27,3 +27,8 @@ export const PRESETS: Record<Exclude<LifeEvent, "other">, string[]> = {
     "I opened my own business",
   ],
 };
+
+// Quotes make Bluesky search the exact phrase. This is the only place that adds them.
+export function quotePhrase(phrase: string) {
+  return `"${phrase}"`;
+}

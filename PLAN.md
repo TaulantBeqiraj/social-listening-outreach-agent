@@ -225,7 +225,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 05 Bluesky adapter
 - [x] 06 Filters and tests
 - [x] 07 Presets
-- [ ] 08 AI judge
+- [x] 08 AI judge
 - [ ] 09 Measure the judge
 - [ ] 10 Search pipeline
 - [ ] 11 Message drafts

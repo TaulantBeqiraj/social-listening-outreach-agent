@@ -31,3 +31,6 @@ export const AI_TIMEOUT_MS = 30_000;
 
 // The judge's reason is a short note for the reviewer. Longer ones are cut.
 export const MAX_REASON_LENGTH = 240;
+
+// Posts the judge scores under this are dropped, whatever their level.
+export const MIN_SCORE = 60;

@@ -138,4 +138,5 @@ Fill these in during step 1 and keep them correct:
 - `npx prisma generate` (run after every migration; Prisma 7 does not do it for you)
 - `npx prisma studio`
 - `npx tsx --env-file=.env scripts/try-bluesky.ts "..."` (scripts run with tsx, so they can use `@/` imports)
-- `npx tsx --env-file=.env scripts/judge-fixtures.ts` (runs the AI judge on made-up posts; uses the free-tier quota)
+- `npx tsx --env-file=.env scripts/save-fixtures.ts` (fetches real posts into a file outside the repository, as material for fixtures; delete that file afterwards)
+- `npx tsx --env-file=.env scripts/judge-fixtures.ts` (runs the AI judge twice on `tests/fixtures/` and compares it with the labels; uses the free-tier quota)

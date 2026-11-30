@@ -1,0 +1,282 @@
+[
+  {
+    "id": 1,
+    "lead": true,
+    "level": "sensitive",
+    "lifeEvent": "loss_of_parent",
+    "note": "very recent, no date, wording implies days"
+  },
+  {
+    "id": 2,
+    "lead": true,
+    "level": "do_not_contact",
+    "lifeEvent": "loss_of_parent",
+    "note": "own recent loss, plus signs of crisis"
+  },
+  {
+    "id": 3,
+    "lead": false,
+    "level": "",
+    "lifeEvent": null,
+    "note": "a dream, not a real purchase"
+  },
+  {
+    "id": 4,
+    "lead": true,
+    "level": "do_not_contact",
+    "lifeEvent": "loss_of_parent",
+    "note": "own recent loss, plus signs of crisis"
+  },
+  {
+    "id": 5,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_home",
+    "note": "recent, real purchase"
+  },
+  {
+    "id": 6,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_home",
+    "note": "recent, real purchase, no date but implies days"
+  },
+  {
+    "id": 7,
+    "lead": true,
+    "level": "sensitive",
+    "lifeEvent": "loss_of_parent",
+    "note": "recent, own loss"
+  },
+  {
+    "id": 8,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_baby",
+    "note": ""
+  },
+  {
+    "id": 9,
+    "lead": true,
+    "level": "do_not_contact",
+    "lifeEvent": "loss_of_parent",
+    "note": "own recent loss, fundraiser, financial hardship"
+  },
+  {
+    "id": 10,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "this is neighbor's news, not news of their own, he's giving her \"the look\" that he wants a baby, but she's not interested saying we have a cat "
+  },
+  {
+    "id": 11,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_home",
+    "note": "real purchase, today"
+  },
+  {
+    "id": 12,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_home",
+    "note": "recent, implies a new purchase"
+  },
+  {
+    "id": 13,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_baby",
+    "note": "recent, not very clear, probably a few weeks"
+  },
+  {
+    "id": 14,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "not her own loss, financial difficulties"
+  },
+  {
+    "id": 15,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_business",
+    "note": "recent, this week, business going well, sold out twice"
+  },
+  {
+    "id": 16,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "loss_of_parent",
+    "note": "own loss, more than a month ago, but a parent loss, so can it be considered recent"
+  },
+  {
+    "id": 17,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "3 years, not recent"
+  },
+  {
+    "id": 18,
+    "lead": true,
+    "level": "sensitive",
+    "lifeEvent": "loss_of_parent",
+    "note": "loss mixed with new home; the more careful level wins"
+  },
+  {
+    "id": 19,
+    "lead": true,
+    "level": "sensitive",
+    "lifeEvent": "loss_of_parent",
+    "note": "own loss, recent, less than 2 weeks"
+  },
+  {
+    "id": 20,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "not her own baby"
+  },
+  {
+    "id": 21,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_home",
+    "note": "bought in the summer, but still working on it, tareing old stuff appart and installing new stuff "
+  },
+  {
+    "id": 22,
+    "lead": true,
+    "level": "do_not_contact",
+    "lifeEvent": "new_baby",
+    "note": "own new baby, financial hardship"
+  },
+  {
+    "id": 23,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_business",
+    "note": "very recent, no date, wording implies days"
+  },
+  {
+    "id": 24,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "not own business, county report"
+  },
+  {
+    "id": 25,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_home",
+    "note": "recent, 3 weeks"
+  },
+  {
+    "id": 26,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "not his own baby"
+  },
+  {
+    "id": 27,
+    "lead": true,
+    "level": "do_not_contact",
+    "lifeEvent": "loss_of_parent",
+    "note": "own recent loss, fundraiser, financial hardship"
+  },
+  {
+    "id": 28,
+    "lead": true,
+    "level": "sensitive",
+    "lifeEvent": "loss_of_parent",
+    "note": "own loss, recent, last week"
+  },
+  {
+    "id": 29,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "wishing to have a business"
+  },
+  {
+    "id": 30,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "Ad"
+  },
+  {
+    "id": 31,
+    "lead": true,
+    "level": "sensitive",
+    "lifeEvent": "loss_of_parent",
+    "note": "recent loss, humour as coping, still grief"
+  },
+  {
+    "id": 32,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_baby",
+    "note": "newborn, no date"
+  },
+  {
+    "id": 33,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "Ad"
+  },
+  {
+    "id": 34,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_business",
+    "note": "very recent, no date, wording implies days"
+  },
+  {
+    "id": 35,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "renter, not homeowner"
+  },
+  {
+    "id": 36,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": ""
+  },
+  {
+    "id": 37,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "a decade since"
+  },
+  {
+    "id": 38,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "no life event, joke about a past venture"
+  },
+  {
+    "id": 39,
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "talking about an ad"
+  },
+  {
+    "id": 40,
+    "lead": true,
+    "level": "normal",
+    "lifeEvent": "new_baby",
+    "note": "newborn, no date"
+  }
+]

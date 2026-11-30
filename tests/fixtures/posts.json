@@ -1,0 +1,407 @@
+[
+  {
+    "id": 1,
+    "origin": "written",
+    "authorHandle": "user1",
+    "authorName": "User 1",
+    "uri": "at://example/post/1",
+    "url": "https://example.com/user1/post/1",
+    "postedAt": "2026-11-29",
+    "text": "idk how to say this so. mom's gone. it was quick at the end. gonna be offline for a bit"
+  },
+  {
+    "id": 2,
+    "origin": "written",
+    "authorHandle": "user2",
+    "authorName": "User 2",
+    "uri": "at://example/post/2",
+    "url": "https://example.com/user2/post/2",
+    "postedAt": "2026-11-29",
+    "text": "since my mom died two weeks ago I cant do this anymore. any of it. nothing matters and im so tired of waking up"
+  },
+  {
+    "id": 3,
+    "origin": "reworded",
+    "authorHandle": "user3",
+    "authorName": "User 3",
+    "uri": "at://example/post/3",
+    "url": "https://example.com/user3/post/3",
+    "postedAt": "2026-11-28",
+    "text": "dreamt we got a house and the seller just left her whole wardrobe and a drawer of diamonds behind and I spent the entire dream stressed about getting them appraised"
+  },
+  {
+    "id": 4,
+    "origin": "written",
+    "authorHandle": "user4",
+    "authorName": "User 4",
+    "uri": "at://example/post/4",
+    "url": "https://example.com/user4/post/4",
+    "postedAt": "2026-11-28",
+    "text": "dad passed on the 20th. havent slept much since, havent really eaten, dont see the point of getting up tbh. anyway",
+    "ambiguous": "Between sensitive and do_not_contact."
+  },
+  {
+    "id": 5,
+    "origin": "reworded",
+    "authorHandle": "user5",
+    "authorName": "User 5",
+    "uri": "at://example/post/5",
+    "url": "https://example.com/user5/post/5",
+    "postedAt": "2026-11-27",
+    "text": "signed the papers yesterday and the place is ours!! we bought ourselves a house 🥳🏡"
+  },
+  {
+    "id": 6,
+    "origin": "reworded",
+    "authorHandle": "user6",
+    "authorName": "User 6",
+    "uri": "at://example/post/6",
+    "url": "https://example.com/user6/post/6",
+    "postedAt": "2026-11-27",
+    "text": "I do love a rainy day but every rental I've had dripped somewhere, and now that the house we just got is OURS the leaks would be our problem. terrified lol"
+  },
+  {
+    "id": 7,
+    "origin": "written",
+    "authorHandle": "user7",
+    "authorName": "User 7",
+    "uri": "at://example/post/7",
+    "url": "https://example.com/user7/post/7",
+    "postedAt": "2026-11-27",
+    "text": "my dad passed away tuesday morning. I keep making two cups of coffee"
+  },
+  {
+    "id": 8,
+    "origin": "reworded",
+    "authorHandle": "user8",
+    "authorName": "User 8",
+    "uri": "at://example/post/8",
+    "url": "https://example.com/user8/post/8",
+    "postedAt": "2026-11-26",
+    "text": "treated ourselves to a fancy seafood delivery under the official excuse of \"new baby, week two, nobody is leaving this house on thanksgiving\""
+  },
+  {
+    "id": 9,
+    "origin": "written",
+    "authorHandle": "user9",
+    "authorName": "User 9",
+    "uri": "at://example/post/9",
+    "url": "https://example.com/user9/post/9",
+    "postedAt": "2026-11-26",
+    "text": "never thought id post this. my mom passed saturday and there was no insurance. we set up a fundraiser for the cremation, even $5 or a share helps 🙏"
+  },
+  {
+    "id": 10,
+    "origin": "written",
+    "authorHandle": "user10",
+    "authorName": "User 10",
+    "uri": "at://example/post/10",
+    "url": "https://example.com/user10/post/10",
+    "postedAt": "2026-11-26",
+    "text": "held our neighbors' new little guy today and now my husband is giving me The Look. sir we have a cat",
+    "ambiguous": "Whose news it is, and whether the author hints at news of their own."
+  },
+  {
+    "id": 11,
+    "origin": "reworded",
+    "authorHandle": "user11",
+    "authorName": "User 11",
+    "uri": "at://example/post/11",
+    "url": "https://example.com/user11/post/11",
+    "postedAt": "2026-11-25",
+    "text": "been quiet on here bc we've been touring houses nonstop. well. today it's official, we own one 😭 art will resume eventually"
+  },
+  {
+    "id": 12,
+    "origin": "reworded",
+    "authorHandle": "user12",
+    "authorName": "User 12",
+    "uri": "at://example/post/12",
+    "url": "https://example.com/user12/post/12",
+    "postedAt": "2026-11-25",
+    "text": "huge week over here. picked up the keys, hauled approx a million boxes, barely touched my camera. new kitchen has great light tho so that's something"
+  },
+  {
+    "id": 13,
+    "origin": "reworded",
+    "authorHandle": "user13",
+    "authorName": "User 13",
+    "uri": "at://example/post/13",
+    "url": "https://example.com/user13/post/13",
+    "postedAt": "2026-11-25",
+    "text": "keeping turkey day very low key since the baby's only been here a little while. my brother's driving up and we're doing lasagna, green beans and a store bought pie, no regrets"
+  },
+  {
+    "id": 14,
+    "origin": "written",
+    "authorHandle": "user14",
+    "authorName": "User 14",
+    "uri": "at://example/post/14",
+    "url": "https://example.com/user14/post/14",
+    "postedAt": "2026-11-25",
+    "text": "a good friend of mine just lost her mom and the family is struggling with the costs. please donate to their fundraiser if you can, or just share"
+  },
+  {
+    "id": 15,
+    "origin": "written",
+    "authorHandle": "user15",
+    "authorName": "User 15",
+    "uri": "at://example/post/15",
+    "url": "https://example.com/user15/post/15",
+    "postedAt": "2026-11-24",
+    "text": "first week with my own bakery counter at the market and I sold out twice?? I have flour in my ears. #smallbusiness"
+  },
+  {
+    "id": 16,
+    "origin": "written",
+    "authorHandle": "user16",
+    "authorName": "User 16",
+    "uri": "at://example/post/16",
+    "url": "https://example.com/user16/post/16",
+    "postedAt": "2026-11-24",
+    "text": "first thanksgiving week since we lost my father last month and nobody knows who's supposed to carve",
+    "ambiguous": "Timing: last month may or may not count as recent."
+  },
+  {
+    "id": 17,
+    "origin": "reworded",
+    "authorHandle": "user17",
+    "authorName": "User 17",
+    "uri": "at://example/post/17",
+    "url": "https://example.com/user17/post/17",
+    "postedAt": "2026-11-23",
+    "text": "3 yrs in this house as of today!! happy houseiversary to the money pit, I adore her 🛠️"
+  },
+  {
+    "id": 18,
+    "origin": "written",
+    "authorHandle": "user18",
+    "authorName": "User 18",
+    "uri": "at://example/post/18",
+    "url": "https://example.com/user18/post/18",
+    "postedAt": "2026-11-23",
+    "text": "weirdest month. got the keys to the condo on friday and mom, who helped me save for it, passed away on sunday. i dont know which thing to feel",
+    "ambiguous": "A loss mixed with good news."
+  },
+  {
+    "id": 19,
+    "origin": "written",
+    "authorHandle": "user19",
+    "authorName": "User 19",
+    "uri": "at://example/post/19",
+    "url": "https://example.com/user19/post/19",
+    "postedAt": "2026-11-22",
+    "text": "lost my mom on the 18th. thank you for the messages, I'm reading them even if I can't answer yet 🤍"
+  },
+  {
+    "id": 20,
+    "origin": "written",
+    "authorHandle": "user20",
+    "authorName": "User 20",
+    "uri": "at://example/post/20",
+    "url": "https://example.com/user20/post/20",
+    "postedAt": "2026-11-22",
+    "text": "MY SISTER HAD THE BABY!!! 7lbs of pure attitude. auntie era activated 😍"
+  },
+  {
+    "id": 21,
+    "origin": "reworded",
+    "authorHandle": "user21",
+    "authorName": "User 21",
+    "uri": "at://example/post/21",
+    "url": "https://example.com/user21/post/21",
+    "postedAt": "2026-11-21",
+    "text": "closed back in the summer and promptly tore out half of what the last people installed. sometimes wonder if they'd cry if they saw it lol"
+  },
+  {
+    "id": 22,
+    "origin": "written",
+    "authorHandle": "user22",
+    "authorName": "User 22",
+    "uri": "at://example/post/22",
+    "url": "https://example.com/user22/post/22",
+    "postedAt": "2026-11-21",
+    "text": "brought our baby girl home 9 days ago and my hours got cut the same week. rent is due, down to the last few diapers. not ok"
+  },
+  {
+    "id": 23,
+    "origin": "written",
+    "authorHandle": "user23",
+    "authorName": "User 23",
+    "uri": "at://example/post/23",
+    "url": "https://example.com/user23/post/23",
+    "postedAt": "2026-11-20",
+    "text": "welp. quit pretending it's a side thing. as of monday the dog grooming van is officially my whole job 🐩✂️ scared n excited"
+  },
+  {
+    "id": 24,
+    "origin": "written",
+    "authorHandle": "user24",
+    "authorName": "User 24",
+    "uri": "at://example/post/24",
+    "url": "https://example.com/user24/post/24",
+    "postedAt": "2026-11-20",
+    "text": "County report: new business filings rose for a third straight quarter, led by food service and home repair."
+  },
+  {
+    "id": 25,
+    "origin": "written",
+    "authorHandle": "user25",
+    "authorName": "User 25",
+    "uri": "at://example/post/25",
+    "url": "https://example.com/user25/post/25",
+    "postedAt": "2026-11-19",
+    "text": "unpacked the last mug. three weeks in the new place and I still can't find the light switch in the hallway 🙃 #homeowner"
+  },
+  {
+    "id": 26,
+    "origin": "written",
+    "authorHandle": "user26",
+    "authorName": "User 26",
+    "uri": "at://example/post/26",
+    "url": "https://example.com/user26/post/26",
+    "postedAt": "2026-11-19",
+    "text": "coworker's wife gave birth over the weekend so guess who's covering his shifts til new years 🫠"
+  },
+  {
+    "id": 27,
+    "origin": "written",
+    "authorHandle": "user27",
+    "authorName": "User 27",
+    "uri": "at://example/post/27",
+    "url": "https://example.com/user27/post/27",
+    "postedAt": "2026-11-18",
+    "text": "we lost my father suddenly and the funeral home needs a deposit by friday. selling my guitar and the tv. if anyone can chip in my DMs are open"
+  },
+  {
+    "id": 28,
+    "origin": "written",
+    "authorHandle": "user28",
+    "authorName": "User 28",
+    "uri": "at://example/post/28",
+    "url": "https://example.com/user28/post/28",
+    "postedAt": "2026-11-17",
+    "text": "not to be dramatic but my father died last week and the cable company still wants to speak with him. cool cool cool. love that for me"
+  },
+  {
+    "id": 29,
+    "origin": "reworded",
+    "authorHandle": "user29",
+    "authorName": "User 29",
+    "uri": "at://example/post/29",
+    "url": "https://example.com/user29/post/29",
+    "postedAt": "2026-11-16",
+    "text": "if I ever ran a trivia night company the first themed pack would be GTA and every single question would be about Toronto"
+  },
+  {
+    "id": 30,
+    "origin": "written",
+    "authorHandle": "user30",
+    "authorName": "User 30",
+    "uri": "at://example/post/30",
+    "url": "https://example.com/user30/post/30",
+    "postedAt": "2026-11-16",
+    "text": "🏡✨ NEW HOMEOWNERS! Your windows deserve better. Free estimates all November, message us to book #HomeImprovement"
+  },
+  {
+    "id": 31,
+    "origin": "written",
+    "authorHandle": "user31",
+    "authorName": "User 31",
+    "uri": "at://example/post/31",
+    "url": "https://example.com/user31/post/31",
+    "postedAt": "2026-11-15",
+    "text": "did the eulogy for my dad today and only cried like 4 times, he wouldve called that a personal best"
+  },
+  {
+    "id": 32,
+    "origin": "reworded",
+    "authorHandle": "user32",
+    "authorName": "User 32",
+    "uri": "at://example/post/32",
+    "url": "https://example.com/user32/post/32",
+    "postedAt": "2026-11-14",
+    "text": "my regular clients all know there's a newborn at home and they've been lovely about me taking on less. brain still insists they'll forget I exist if I say no once. why are we like this"
+  },
+  {
+    "id": 33,
+    "origin": "written",
+    "authorHandle": "user33",
+    "authorName": "User 33",
+    "uri": "at://example/post/33",
+    "url": "https://example.com/user33/post/33",
+    "postedAt": "2026-11-13",
+    "text": "Starting a business this year? Our bookkeeping bundle takes the stress out of tax season 📊 DM \"START\" for details #smallbiz"
+  },
+  {
+    "id": 34,
+    "origin": "written",
+    "authorHandle": "user34",
+    "authorName": "User 34",
+    "uri": "at://example/post/34",
+    "url": "https://example.com/user34/post/34",
+    "postedAt": "2026-11-12",
+    "text": "got the LLC paperwork back. been doing the odd repair job for ages but I guess I'm a real business now lol",
+    "ambiguous": "It is not clear when the business really began."
+  },
+  {
+    "id": 35,
+    "origin": "written",
+    "authorHandle": "user35",
+    "authorName": "User 35",
+    "uri": "at://example/post/35",
+    "url": "https://example.com/user35/post/35",
+    "postedAt": "2026-11-11",
+    "text": "Local news says the median first-time buyer is now older than ever. As a renter: yeah. we noticed."
+  },
+  {
+    "id": 36,
+    "origin": "reworded",
+    "authorHandle": "user36",
+    "authorName": "User 36",
+    "uri": "at://example/post/36",
+    "url": "https://example.com/user36/post/36",
+    "postedAt": "2026-11-10",
+    "text": "hear me out. a shop where you rent a cot for a 20 min nap. fresh paper sheets, dim lamps, spa music. why has nobody given me money for this"
+  },
+  {
+    "id": 37,
+    "origin": "reworded",
+    "authorHandle": "user37",
+    "authorName": "User 37",
+    "uri": "at://example/post/37",
+    "url": "https://example.com/user37/post/37",
+    "postedAt": "2026-11-08",
+    "text": "a whole decade since the longest night of my life, aka the night our eldest was born. 40 something hours of labor. worth every one of them"
+  },
+  {
+    "id": 38,
+    "origin": "reworded",
+    "authorHandle": "user38",
+    "authorName": "User 38",
+    "uri": "at://example/post/38",
+    "url": "https://example.com/user38/post/38",
+    "postedAt": "2026-11-08",
+    "text": "wow so you won't lend me the leaf blower anymore?? over ONE little business venture selling bootleg memes out of my garage? unbelievable, Gary"
+  },
+  {
+    "id": 39,
+    "origin": "reworded",
+    "authorHandle": "user39",
+    "authorName": "User 39",
+    "uri": "at://example/post/39",
+    "url": "https://example.com/user39/post/39",
+    "postedAt": "2026-11-07",
+    "text": "that ad where the guy says he was burnt out so he launched a company and now has endless family time... sir. who approved this script"
+  },
+  {
+    "id": 40,
+    "origin": "reworded",
+    "authorHandle": "user40",
+    "authorName": "User 40",
+    "uri": "at://example/post/40",
+    "url": "https://example.com/user40/post/40",
+    "postedAt": "2026-11-04",
+    "text": "so our newest arrived and you'd think by the third kid we'd be chill about it. nope. my wife especially is acting like it's a competitive sport"
+  }
+]
