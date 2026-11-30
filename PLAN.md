@@ -177,6 +177,8 @@ Build `(app)/leads/page.tsx`: all leads, newest first, filters for status, life 
 
 Build `(app)/leads/[id]/page.tsx`: the post as written with a link to the original, the AI reason, the level badge, and the editable message. Actions: Copy and open post (copies `finalMessage`, opens the post, sets status to approved), Mark as contacted, Dismiss, Regenerate, Delete. `do_not_contact` shows the reason instead of a message, with only Dismiss and Delete. `sensitive` shows a warning above the message. Add a short note about Bluesky's community guidelines on spam, with a link.
 
+The back link returns to where the user came from: the leads inbox (with its filters) or the search result page.
+
 Regenerate clears `finalMessage`, so the screen must ask for confirmation before regenerating whenever `finalMessage` is not empty. A person's edit is never lost silently. Regenerating an `approved` lead also sets it back to `new`, because nobody has reviewed the new message, and the screen must tell the user this.
 
 **Done when:** every action works and updates the status, reviewedBy and reviewedAt correctly.
@@ -233,7 +235,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 11 Message drafts
 - [x] 12 New search page
 - [x] 13 Search result page
-- [ ] 14 Leads inbox
+- [x] 14 Leads inbox
 - [ ] 15 Lead review screen
 - [ ] 16 Polish and limits
 - [ ] 17 Demo data

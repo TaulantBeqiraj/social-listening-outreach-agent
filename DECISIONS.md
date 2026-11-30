@@ -175,6 +175,20 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why:** If the server function is stopped (by a deploy or the 300-second limit), nothing marks the search as failed, and it would show "running" forever. 6 minutes is longer than the function can run.
 - **Trade-off:** The database still says `running`, so any future code that reads the status must use the same helper.
 
+### Leads inbox filters live in the URL (30 Nov)
+- **Decision:** The four inbox filters (status, life event, level, minimum score) are URL search params. The inbox opens on status New, and default values are left out of the URL, so the default inbox is a plain `/leads`. A missing, unknown or repeated value quietly falls back to its default instead of showing an error. A filter applies as soon as its dropdown changes, with no Apply button.
+- **Why:** Filters in the URL survive a refresh and the back button, and a filtered list can be shared as a link. The page reads them on the server, so the only client code is the dropdowns. A hand-edited URL is not worth an error page.
+- **Trade-off:** Changing a filter needs JavaScript. Without it, the dropdowns do nothing.
+
+### The inbox shows only the user's own leads, at most 100 (30 Nov)
+- **Decision:** The inbox lists the leads of the signed-in user's searches, newest first, capped at `LEADS_SHOWN` (100), with a note when there are more. No paging.
+- **Why:** It follows the ownership rule in `CLAUDE.md` and matches the search pages. A small team reviews leads long before there are 100 of them.
+- **Trade-off:** Two team members do not see each other's leads. With one demo user this changes nothing, and shared leads would come with roles (see "What I would build next").
+
+### Inbox differences from the mockup (30 Nov)
+- **Decision:** The score of a `do_not_contact` lead is shown as a number, not "—". The Life event filter also offers "Other". The selected nav item is near-black, as the UI style in `PLAN.md` says, not grey as in the mockup. The subtitle says "your searches", not "every search".
+- **Why:** The minimum score filter acts on every lead, so a dash next to "Minimum score 80" would hide why a lead is listed. The judge can save leads as `other`, and without the choice they could only be found under "All events".
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)

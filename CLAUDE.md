@@ -105,7 +105,7 @@ The pipeline (each step is a separate, testable function):
 - `package.json` has `"type": "module"`. Do not remove it: without it, scripts run with tsx crash while loading `@atproto/api`.
 - **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection. There are two exceptions: `signIn`, and the keep-alive route, which is called by a cron with no signed-in user and is protected by `CRON_SECRET` instead.
 - **A lead's ownership is always checked through its search:** every Prisma query that reads or changes leads filters with `where: { search: { userId: user.id } }`. `Lead` has no `userId` column of its own, so a query without this filter would reach other users' leads.
-- Validate all user input with Zod at the edge (server action arguments, form data).
+- Validate all user input with Zod at the edge (server action arguments, form data, URL search params).
 - AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
 - Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
 - Limits live as named constants in one place (for example `MAX_PAGES = 3`, `MAX_POSTS_TO_AI = 40`, `MIN_SCORE = 60`, `MAX_CONCURRENT_AI_CALLS = 3`), each with a comment explaining why.
@@ -136,6 +136,7 @@ Fill these in during step 1 and keep them correct:
 - `npm run build`
 - `npm run lint`
 - `npm run test`
+- `npx next typegen && npx tsc --noEmit` (type check; Next generates the route types, so after adding a route run `next typegen` or a build first)
 - `npx prisma migrate dev`
 - `npx prisma generate` (run after every migration; Prisma 7 does not do it for you)
 - `npx prisma studio`

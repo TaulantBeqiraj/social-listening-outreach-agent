@@ -18,7 +18,7 @@ export type LeadRow = {
   suggestedMessage: string | null;
 };
 
-const STATUS_LABELS: Record<LeadStatus, string> = {
+export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   new: "New",
   approved: "Approved",
   contacted: "Contacted",
@@ -93,7 +93,7 @@ export function LeadsTable({
               <td className={cellClass}>
                 <div className="flex flex-col items-start gap-1">
                   <span className="bg-secondary rounded-full px-2 py-0.5 text-xs font-medium">
-                    {STATUS_LABELS[lead.status]}
+                    {LEAD_STATUS_LABELS[lead.status]}
                   </span>
                   {/* do_not_contact never gets a draft, so the marker would say nothing new. */}
                   {!lead.suggestedMessage &&

@@ -87,3 +87,7 @@ export const BANNED_DRAFT_WORDS = [
 // maxDuration is 5 minutes, so by then the server function was stopped (by a
 // deploy or the time limit) and the search can never finish.
 export const STALE_SEARCH_MINUTES = 6;
+
+// Leads shown in the inbox, newest first. No paging: a small team reviews its
+// leads well before there are this many, and the page says when more exist.
+export const LEADS_SHOWN = 100;
