@@ -45,9 +45,15 @@ model Search {
   lifeEvent     LifeEvent?
   sinceDays     Int
   status        SearchStatus @default(running)
-  fetchedCount  Int          @default(0)
-  filteredCount Int          @default(0)
-  leadCount     Int          @default(0)
+  // The funnel, in order. fetchedCount includes the unreadable posts.
+  fetchedCount    Int @default(0)
+  unreadableCount Int @default(0)
+  // Posts that passed the free filters, before the cap.
+  filteredCount   Int @default(0)
+  sentToAiCount   Int @default(0)
+  judgedCount     Int @default(0)
+  leadCount       Int @default(0)
+  // Why a search failed, or a short note on a done search that is incomplete.
   error         String?
   createdAt     DateTime     @default(now())
   leads         Lead[]
@@ -60,6 +66,8 @@ model Lead {
   platform         String
   postUri          String
   postUrl          String
+  // The Bluesky DID, so one person does not get a second lead too soon.
+  authorId         String
   authorHandle     String
   authorName       String?
   text             String

@@ -1,6 +1,6 @@
 import { Agent, AtUri, CredentialSession, XRPCError } from "@atproto/api";
 import { z } from "zod";
-import { MAX_PAGES, PAGE_SIZE } from "@/lib/limits";
+import { BLUESKY_LOGIN_TIMEOUT_MS, MAX_PAGES, PAGE_SIZE } from "@/lib/limits";
 import type { NormalizedPost, SourceAdapter } from "@/lib/sources/types";
 
 // The only two Bluesky calls in the app are login and searchPosts. Nothing here writes.
@@ -128,8 +128,21 @@ function readEnv(name: string) {
   return value;
 }
 
+// login() takes no abort signal, so the timeout is added here. The session's own
+// calls (login, refresh) pass a URL. Searches pass a Request, which already
+// carries the signal given to searchPosts.
+const fetchWithLoginTimeout: typeof fetch = (input, init) => {
+  if (input instanceof Request) return fetch(input, init);
+
+  const signal = AbortSignal.timeout(BLUESKY_LOGIN_TIMEOUT_MS);
+  return fetch(input, { ...init, signal });
+};
+
 async function logIn() {
-  const session = new CredentialSession(new URL(SERVICE_URL));
+  const session = new CredentialSession(
+    new URL(SERVICE_URL),
+    fetchWithLoginTimeout,
+  );
   await session.login({
     identifier: readEnv("BLUESKY_HANDLE"),
     password: readEnv("BLUESKY_APP_PASSWORD"),
@@ -171,34 +184,52 @@ function toReadableError(error: unknown) {
   return new Error(message, { cause: error });
 }
 
-async function search({ query, since }: { query: string; since: Date }) {
+async function search({
+  query,
+  since,
+  signal,
+}: Parameters<SourceAdapter["search"]>[0]) {
   const posts: NormalizedPost[] = [];
+  let unreadableCount = 0;
+  let timedOut = false;
   let cursor: string | undefined;
 
   try {
     const agent = await getAgent();
 
     for (let page = 0; page < MAX_PAGES; page++) {
-      const { data } = await agent.app.bsky.feed.searchPosts({
-        q: query,
-        lang: "en",
-        since: since.toISOString(),
-        sort: "latest",
-        limit: PAGE_SIZE,
-        cursor,
-      });
-      posts.push(
-        ...data.posts.map(normalizePost).filter((post) => post !== null),
+      if (signal?.aborted) {
+        timedOut = true;
+        break;
+      }
+
+      const { data } = await agent.app.bsky.feed.searchPosts(
+        {
+          q: query,
+          lang: "en",
+          since: since.toISOString(),
+          sort: "latest",
+          limit: PAGE_SIZE,
+          cursor,
+        },
+        { signal },
       );
+      for (const raw of data.posts) {
+        const post = normalizePost(raw);
+        if (post) posts.push(post);
+        else unreadableCount++;
+      }
 
       cursor = data.cursor;
       if (!cursor) break;
     }
   } catch (error) {
-    throw toReadableError(error);
+    // Our own time limit cancelled the request: keep the pages we already have.
+    if (!signal?.aborted) throw toReadableError(error);
+    timedOut = true;
   }
 
-  return posts;
+  return { posts, unreadableCount, timedOut };
 }
 
 export const bluesky: SourceAdapter = { search };

@@ -79,7 +79,7 @@ Write `src/lib/sources/types.ts` (`NormalizedPost`, `SourceAdapter`) and `src/li
 
 ### Step 06: Free code filters and tests
 
-Write pure functions in `src/lib/pipeline/filters.ts`, applied in this order: time window, remove already-stored URIs, remove duplicates, remove posts with links, remove posts with more than 3 hashtags, keep newest post per author, cap at `MAX_POSTS_TO_AI` (newest first). Authors are told apart by `authorId`, which is used in memory only. `applyFilters` runs them all and also returns the count before the cap. Write Vitest tests for every filter, using small made-up posts.
+Write pure functions in `src/lib/pipeline/filters.ts`, applied in this order: time window, remove already-stored URIs, remove duplicates, remove posts with links, remove posts with more than 3 hashtags, keep newest post per author, cap at `MAX_POSTS_TO_AI` (newest first). Authors are told apart by `authorId` (the Bluesky DID), which is stored with each lead since step 10. `applyFilters` runs them all and also returns the count before the cap. Write Vitest tests for every filter, using small made-up posts.
 
 **Done when:** `npm run test` passes, each filter has at least one test for "kept" and one for "removed", and a test shows that a newest post with a link does not remove an older good post by the same author.
 
@@ -124,13 +124,13 @@ Missing model: `getModel()` can throw when `AI_MODEL` is missing, so the pipelin
 
 No posts: the pipeline must not call the judge when no posts pass the filters, and finishes the search with zero leads.
 
-`filteredCount` is `countBeforeCap` (the posts that passed the free filters, before the cap). The "sent to the AI" number on the result page is calculated as the smaller of `filteredCount` and `MAX_POSTS_TO_AI`, so it needs no new database column.
+`filteredCount` is `countBeforeCap` (the posts that passed the free filters, before the cap). The Search row also stores `unreadableCount`, `sentToAiCount` and `judgedCount`.
 
 Repeat authors: skip authors who already have a lead from the last `AUTHOR_COOLDOWN_DAYS` days (add the named constant `AUTHOR_COOLDOWN_DAYS = 30` to `src/lib/limits.ts`), whatever its status (new, approved, contacted or dismissed). Do not match by `authorHandle`, because every broken account has the handle `handle.invalid` and one lead would block all of them. Instead, add an `authorId` column (the Bluesky DID) to the `Lead` model, with a small migration, and match on that. When this is built, it needs one line in `DECISIONS.md`: a person must not get a second lead within 30 days, even if they dismissed the first one.
 
 **Done when:** running a search from a temporary test button saves leads in the database with correct counts, and a failure (for example a wrong Bluesky password) marks the search as failed with a readable error.
 
-- [ ] When the `authorId` column is added, also update: the privacy rule in `CLAUDE.md` (add the author's DID, which is already inside `postUri`), the comment in `types.ts` that says `authorId` has no database column, and the sentence in step 06 of this file that says the same.
+- [x] When the `authorId` column is added, also update: the privacy rule in `CLAUDE.md` (add the author's DID, which is already inside `postUri`), the comment in `types.ts` that says `authorId` has no database column, and the sentence in step 06 of this file that says the same.
 
 ---
 
@@ -227,7 +227,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 07 Presets
 - [x] 08 AI judge
 - [x] 09 Measure the judge
-- [ ] 10 Search pipeline
+- [x] 10 Search pipeline
 - [ ] 11 Message drafts
 - [ ] 12 New search page
 - [ ] 13 Search result page

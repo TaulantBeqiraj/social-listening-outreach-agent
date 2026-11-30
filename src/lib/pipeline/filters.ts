@@ -18,6 +18,14 @@ export function removeStored(posts: NormalizedPost[], storedUris: Set<string>) {
   return posts.filter((post) => !storedUris.has(post.uri));
 }
 
+// People who already got a lead recently, from a different post.
+export function removeRecentAuthors(
+  posts: NormalizedPost[],
+  recentAuthorIds: Set<string>,
+) {
+  return posts.filter((post) => !recentAuthorIds.has(post.authorId));
+}
+
 // The same post can be found by more than one phrase.
 export function removeDuplicates(posts: NormalizedPost[]) {
   return [...new Map(posts.map((post) => [post.uri, post])).values()];
@@ -50,10 +58,16 @@ export function capPosts(posts: NormalizedPost[]) {
 
 export function applyFilters(
   posts: NormalizedPost[],
-  { since, storedUris }: { since: Date; storedUris: Set<string> },
+  {
+    since,
+    storedUris,
+    recentAuthorIds,
+  }: { since: Date; storedUris: Set<string>; recentAuthorIds: Set<string> },
 ) {
   let kept = removeOutsideWindow(posts, since);
   kept = removeStored(kept, storedUris);
+  // Before the cap, so skipped people do not use up places.
+  kept = removeRecentAuthors(kept, recentAuthorIds);
   kept = removeDuplicates(kept);
   kept = removeWithLinks(kept);
   kept = removeTooManyHashtags(kept);

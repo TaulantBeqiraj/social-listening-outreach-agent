@@ -34,3 +34,22 @@ export const MAX_REASON_LENGTH = 240;
 
 // Posts the judge scores under this are dropped, whatever their level.
 export const MIN_SCORE = 60;
+
+// A person with a lead from the last 30 days gets no second one, whatever its status.
+export const AUTHOR_COOLDOWN_DAYS = 30;
+
+// Phrases of one search. The largest preset has 6, and every phrase adds up to
+// MAX_PAGES requests to the search time.
+export const MAX_KEYWORDS = 8;
+
+export const MAX_KEYWORD_LENGTH = 100;
+
+// The judge treats events older than 30 days as not recent, so older posts are no use.
+export const MAX_SINCE_DAYS = 30;
+
+// Time for all Bluesky searching of one search. With the AI calls (about 65 seconds
+// at worst) it must stay well under the page's maxDuration.
+export const FETCH_TIME_LIMIT_MS = 60_000;
+
+// Login has its own limit, because one login is shared by several searches.
+export const BLUESKY_LOGIN_TIMEOUT_MS = 10_000;

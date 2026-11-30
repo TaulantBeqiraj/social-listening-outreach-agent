@@ -19,13 +19,16 @@ const EVENTS = ["new_home", "new_baby", "new_business"] as const;
 async function fetchForEvent(lifeEvent: (typeof EVENTS)[number], since: Date) {
   const posts = [];
   for (const phrase of PRESETS[lifeEvent]) {
-    posts.push(
-      ...(await bluesky.search({ query: quotePhrase(phrase), since })),
-    );
+    const found = await bluesky.search({ query: quotePhrase(phrase), since });
+    posts.push(...found.posts);
   }
 
   // The same filters as a real search, so the judge is measured on similar posts.
-  const filtered = applyFilters(posts, { since, storedUris: new Set() });
+  const filtered = applyFilters(posts, {
+    since,
+    storedUris: new Set(),
+    recentAuthorIds: new Set(),
+  });
 
   // No handle, name, link or URI: rewording needs none of them.
   return filtered.posts.slice(0, MAX_PER_EVENT).map((post) => ({

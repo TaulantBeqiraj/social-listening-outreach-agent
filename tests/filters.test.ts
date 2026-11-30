@@ -6,6 +6,7 @@ import {
   keepNewestPerAuthor,
   removeDuplicates,
   removeOutsideWindow,
+  removeRecentAuthors,
   removeStored,
   removeTooManyHashtags,
   removeWithLinks,
@@ -146,8 +147,29 @@ describe("capPosts", () => {
   });
 });
 
+describe("removeRecentAuthors", () => {
+  const recent = makePost("user1");
+  const other = makePost("user2");
+  const result = removeRecentAuthors(
+    [recent, other],
+    new Set([recent.authorId]),
+  );
+
+  it("keeps a post by an author without a recent lead", () => {
+    expect(result).toContain(other);
+  });
+
+  it("removes a post by an author with a recent lead", () => {
+    expect(result).not.toContain(recent);
+  });
+});
+
 describe("applyFilters", () => {
-  const options = { since: SINCE, storedUris: new Set<string>() };
+  const options = {
+    since: SINCE,
+    storedUris: new Set<string>(),
+    recentAuthorIds: new Set<string>(),
+  };
 
   it.each([
     ["a link", { hasLink: true }],
@@ -191,10 +213,31 @@ describe("applyFilters", () => {
     const result = applyFilters(input, {
       since: SINCE,
       storedUris: new Set([stored.uri]),
+      recentAuthorIds: new Set(),
     });
 
     expect(uris(result.posts)).toEqual([good.uri]);
     expect(result.countBeforeCap).toBe(1);
+  });
+
+  it("does not let skipped authors use up places in the cap", () => {
+    const older = Array.from({ length: MAX_POSTS_TO_AI }, (_, i) =>
+      makePost(`older${i}`),
+    );
+    // Newer than the others, so they would take the first places in the cap.
+    const skipped = Array.from({ length: 5 }, (_, i) =>
+      makePost(`skipped${i}`, {
+        postedAt: new Date("2026-11-22T00:00:00.000Z"),
+      }),
+    );
+
+    const result = applyFilters([...skipped, ...older], {
+      ...options,
+      recentAuthorIds: new Set(skipped.map((post) => post.authorId)),
+    });
+
+    expect(uris(result.posts)).toEqual(uris(older));
+    expect(result.countBeforeCap).toBe(MAX_POSTS_TO_AI);
   });
 
   it("also returns the count before the cap", () => {

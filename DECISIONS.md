@@ -126,6 +126,30 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Decision:** The score says how clearly the author is living a recent life event of the four kinds. The level says whether and how to write. Every result with a score under 60 is dropped, whatever its level.
 - **Why:** A funeral fundraiser by the person who lost a parent should be kept with no draft, and a friend's fundraiser or an unrelated crisis should be dropped. One rule is easier to explain than a rule with an exception.
 
+### No second lead for a person within 30 days (30 Nov)
+- **Decision:** An author with a lead from the last 30 days gets no new one, even if the first was dismissed. Authors are matched by DID, per user.
+- **Why:** A handle can change or be invalid, while the DID never changes, so it is the only safe way to recognise the same person. Nobody should be approached twice in a short time.
+
+### Only the keywords are searched (30 Nov)
+- **Decision:** The chosen life event is stored as a label. A preset only fills in keywords, and the judge decides each lead's life event.
+- **Why:** What is searched is exactly what the user sees.
+
+### Incomplete searches count as done, with a note (30 Nov)
+- **Decision:** A search is `failed` if Bluesky returns an error, or if time ran out with nothing fetched. It is also `failed` if the AI cannot judge any batch, the model setting is missing or the database fails. If Bluesky works but no usable posts are left after the filters, it is `done` with 0 leads and no error. If only some AI batches fail, or time ran out after some posts arrived, it is `done` with a note.
+- **Why:** Good leads should not be thrown away because one part failed.
+
+### Delete also lifts the 30-day rule (30 Nov)
+- **Decision:** After a lead is deleted, the same person can become a lead again.
+- **Why:** Delete keeps nothing about the person. Dismiss is the action that remembers.
+
+### Two searches at once can give one author two leads (30 Nov)
+- **Decision:** Accepted, not prevented.
+- **Consequence:** It needs overlapping searches that find different posts by the same person. The same post cannot be saved twice, and a person reviews every lead.
+
+### Known limitation: "already stored" is checked across all users (30 Nov)
+- **Limitation:** A post can only be one lead in the database, so a second user would not see posts that another user already has.
+- **Why it is acceptable:** The demo has one user.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)

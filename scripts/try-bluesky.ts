@@ -15,7 +15,7 @@ async function main() {
   }
 
   const since = new Date(Date.now() - SINCE_DAYS * 24 * 60 * 60 * 1000);
-  const posts = await bluesky.search({ query, since });
+  const { posts } = await bluesky.search({ query, since });
 
   for (const post of posts.slice(0, MAX_PRINTED)) {
     console.log(`\n${post.postedAt.toISOString()} @${post.authorHandle}`);
