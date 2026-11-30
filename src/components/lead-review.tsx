@@ -37,8 +37,12 @@ type ActionName = "copy" | "contacted" | "regenerate" | "dismiss" | "delete";
 
 const GUIDELINES_URL = "https://bsky.social/about/support/community-guidelines";
 
+// Every problem findDraftProblem can return, so the type check fails when a new
+// check is added there without a text here.
+type DraftProblem = NonNullable<ReturnType<typeof findDraftProblem>>;
+
 // The same checks as the AI drafts, shown as a warning only: the reviewer decides.
-const PROBLEM_TEXT: Record<string, string> = {
+const PROBLEM_TEXT: Record<DraftProblem, string> = {
   "too long": `Bluesky allows ${MAX_DRAFT_LENGTH} characters in one reply.`,
   link: "The message contains a link. A first message should not have one.",
   mention: "The message contains an @mention.",

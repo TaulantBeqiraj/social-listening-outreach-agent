@@ -236,7 +236,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 12 New search page
 - [x] 13 Search result page
 - [x] 14 Leads inbox
-- [ ] 15 Lead review screen
+- [x] 15 Lead review screen
 - [ ] 16 Polish and limits
 - [ ] 17 Demo data
 - [ ] 18 README and final checks
