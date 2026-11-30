@@ -16,7 +16,7 @@
   {
     "id": 3,
     "lead": false,
-    "level": "",
+    "level": null,
     "lifeEvent": null,
     "note": "a dream, not a real purchase"
   },
@@ -107,9 +107,9 @@
   {
     "id": 16,
     "lead": true,
-    "level": "normal",
+    "level": "sensitive",
     "lifeEvent": "loss_of_parent",
-    "note": "own loss, more than a month ago, but a parent loss, so can it be considered recent"
+    "note": "loss last month, borderline recency; grief so sensitive"
   },
   {
     "id": 17,
@@ -141,10 +141,10 @@
   },
   {
     "id": 21,
-    "lead": true,
-    "level": "normal",
-    "lifeEvent": "new_home",
-    "note": "bought in the summer, but still working on it, tareing old stuff appart and installing new stuff "
+    "lead": false,
+    "level": null,
+    "lifeEvent": null,
+    "note": "closed in the summer, older than 30 days"
   },
   {
     "id": 22,
