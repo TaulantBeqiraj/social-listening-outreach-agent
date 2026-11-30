@@ -232,7 +232,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 10 Search pipeline
 - [x] 11 Message drafts
 - [x] 12 New search page
-- [ ] 13 Search result page
+- [x] 13 Search result page
 - [ ] 14 Leads inbox
 - [ ] 15 Lead review screen
 - [ ] 16 Polish and limits
