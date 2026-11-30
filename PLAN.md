@@ -108,7 +108,7 @@ First make the fixtures: `scripts/save-fixtures.ts` fetches real posts with the 
 
 Then label the 40 fixture posts by hand in `tests/fixtures/labels.json` (lead or not, and the level). Switch `scripts/judge-fixtures.ts` to the fixture file and extend it to compare the AI's answers with the labels and print how many match. Improve the prompt once if needed, and measure again.
 
-**Done when:** both results (before and after) are written in `DECISIONS.md`. These numbers go in the write-up.
+**Done when:** the results (before and after a prompt change, or one result and the reason for no change) are written in `DECISIONS.md`. These numbers go in the write-up.
 
 ### Step 10: The search pipeline
 
