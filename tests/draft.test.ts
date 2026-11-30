@@ -1,6 +1,7 @@
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { draftMessage, findDraftProblem } from "@/lib/ai/draft";
+import { draftMessage } from "@/lib/ai/draft";
+import { findDraftProblem } from "@/lib/ai/draft-checks";
 import { MAX_DRAFT_LENGTH } from "@/lib/limits";
 
 const post = { text: "we bought a house", lifeEvent: "new_home" as const };

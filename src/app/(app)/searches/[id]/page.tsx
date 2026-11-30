@@ -104,6 +104,7 @@ export default async function SearchPage({
             <LeadsTable
               leads={search.leads}
               emptyText="No posts passed the judge in this search."
+              linkQuery="from=search"
             />
           </section>
         </>

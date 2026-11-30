@@ -1,7 +1,11 @@
 import { LeadFilters } from "@/components/lead-filters";
 import { LeadsTable } from "@/components/leads-table";
 import { requireUser } from "@/lib/auth";
-import { leadFiltersToWhere, parseLeadFilters } from "@/lib/lead-filters";
+import {
+  leadFiltersToQuery,
+  leadFiltersToWhere,
+  parseLeadFilters,
+} from "@/lib/lead-filters";
 import { LEADS_SHOWN } from "@/lib/limits";
 import { prisma } from "@/lib/prisma";
 
@@ -58,7 +62,11 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
         </p>
       </div>
       <LeadFilters current={filters} />
-      <LeadsTable leads={leads} emptyText="No leads match these filters." />
+      <LeadsTable
+        leads={leads}
+        emptyText="No leads match these filters."
+        linkQuery={leadFiltersToQuery(filters)}
+      />
       {hasMore && (
         <p className="text-muted-foreground text-[13px]">
           Showing the newest {LEADS_SHOWN}. Use the filters to narrow the list.

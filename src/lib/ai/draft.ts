@@ -3,31 +3,14 @@ import { generateText, type LanguageModel, Output } from "ai";
 import { z } from "zod";
 import type { LifeEvent, Level } from "@/generated/prisma/enums";
 import { type AIError, CALL_SETTINGS, callAI, getModel } from "@/lib/ai/client";
+import { findDraftProblem } from "@/lib/ai/draft-checks";
 import { draftInstructions } from "@/lib/ai/prompts";
-import { BANNED_DRAFT_WORDS, MAX_DRAFT_LENGTH } from "@/lib/limits";
 
 const draftSchema = z.object({ message: z.string().trim().min(1) });
 
 // "rejected": the AI answered, but the message broke one of our checks.
 export type DraftResult =
   { ok: true; value: string } | { ok: false; error: AIError | "rejected" };
-
-const bannedWords = new RegExp(
-  `\\b(${BANNED_DRAFT_WORDS.join("|")})s?\\b`,
-  "i",
-);
-
-// The prompt asks for all of this already. The code does not rely on it.
-export function findDraftProblem(message: string) {
-  if (message.length > MAX_DRAFT_LENGTH) return "too long";
-  if (/https?:|www\.|\b[a-z0-9-]+\.(com|net|org|io|co)\b/i.test(message)) {
-    return "link";
-  }
-  if (message.includes("@")) return "mention";
-  if (/#[\p{L}\p{N}_]/u.test(message)) return "hashtag";
-  if (bannedWords.test(message)) return "banned word";
-  return null;
-}
 
 // Only the text and the life event are sent: no name, handle or URI.
 export async function draftMessage(

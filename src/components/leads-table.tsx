@@ -28,14 +28,19 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
 const cellClass = "px-4 py-3.5 border-b border-secondary align-top";
 const headClass = "px-4 py-3 font-medium border-b";
 
+// linkQuery is added to each lead's link, so the review screen knows where
+// "Back" goes: the inbox with its filters, or "from=search".
 export function LeadsTable({
   leads,
   emptyText,
+  linkQuery,
 }: {
   leads: LeadRow[];
   emptyText: string;
+  linkQuery: string;
 }) {
   const now = new Date();
+  const suffix = linkQuery ? `?${linkQuery}` : "";
 
   return (
     <div className="bg-card overflow-x-auto rounded-xl border">
@@ -78,7 +83,7 @@ export function LeadsTable({
                   · {timeAgo(lead.postedAt, now)}
                 </div>
                 <Link
-                  href={`/leads/${lead.id}`}
+                  href={`/leads/${lead.id}${suffix}`}
                   className="hover:text-subtle-foreground line-clamp-2 underline-offset-4 hover:underline"
                 >
                   {lead.text}

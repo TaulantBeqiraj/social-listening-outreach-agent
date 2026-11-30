@@ -189,6 +189,35 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Decision:** The score of a `do_not_contact` lead is shown as a number, not "—". The Life event filter also offers "Other". The selected nav item is near-black, as the UI style in `PLAN.md` says, not grey as in the mockup. The subtitle says "your searches", not "every search".
 - **Why:** The minimum score filter acts on every lead, so a dash next to "Minimum score 80" would hide why a lead is listed. The judge can save leads as `other`, and without the choice they could only be found under "All events".
 
+### The reviewer's message is saved when it is used (30 Nov)
+- **Decision:** The review screen has no Save button. "Copy message and open post" and "Mark contacted" both save the text in the box as `finalMessage`, set the status, and record `reviewedBy` and `reviewedAt`. Dismiss records the reviewer but keeps the message. Contacted and dismissed leads are finished: the message is shown read-only, and only Delete remains.
+- **Why:** The stored message is then the one that was actually copied or sent. A Save button would be one more step that reviewers can forget.
+- **Trade-off:** Edits that are not copied or marked as contacted are lost when the user leaves the page. No action discards them without asking: Regenerate asks first.
+
+### The draft checks only warn on a person's message (30 Nov)
+- **Decision:** On the review screen, the same checks as the AI drafts (banned words such as "insurance", links, @mentions, hashtags) show a warning under the message but do not block it. The server only enforces 1 to 300 characters.
+- **Why:** A person reviews and sends every message and is responsible for it. A hard block could stop a reasonable message, for example one that answers a question with a link.
+- **Trade-off:** A reviewer can still send a message that sells. The warning and the guidelines note are the safeguard.
+
+### Back link without a path in the URL (30 Nov)
+- **Decision:** A lead opened from a search page has `?from=search`. A lead opened from the inbox carries the inbox filters. The review page builds the back link from these, reading the filters again with the inbox's own rules.
+- **Why:** A `?back=/some/path` param would be simpler, but a crafted link could then send the user to another site (an open redirect).
+- **Trade-off:** A lead opened from anywhere else (a bookmark, a shared link) goes back to the inbox.
+
+### Browser confirm dialogs on the review screen (30 Nov)
+- **Decision:** Regenerate (when the message was edited or the lead is approved), Dismiss and Delete ask with the browser's own `confirm()` dialog, not a shadcn dialog.
+- **Why:** No extra component code, and the dialog can say exactly what will happen, for example that an approved lead goes back to New, or that a deleted person may be found again.
+- **Trade-off:** The dialog does not match the app's look.
+
+### Review screen differences from the mockup (30 Nov)
+- **Decision:** The "Author is living it" and "Happened recently" ticks are left out. The do_not_contact screen shows only Delete once the lead is dismissed.
+- **Why:** The judge returns both answers, but they are not stored: `Lead` has no columns for them, and every saved lead passed the judge anyway. Adding them would need a migration, and older leads would have no values.
+
+### A search keeps its lead count after a delete (30 Nov)
+- **Decision:** Deleting a lead does not change `leadCount` on its search.
+- **Why:** The funnel records what the search found at the time it ran, like the other counts.
+- **Consequence:** After a delete, the funnel can show more leads than the list below it.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -213,6 +242,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - The judge disagreed with my hand labels on two posts, and when I checked them against my own written rules, the judge was right both times: I had marked a home bought "in the summer" as a recent lead, and a post about a father's death as `normal` instead of `sensitive`. I corrected the labels in a separate commit and kept both sets of numbers.
 - Claude Code found that the rule in our own plan, "3 calls at once stays under 15 requests per minute", was wrong, because it limits calls running together and not calls started per minute. The fix is a cap of 12 drafts per search.
 - While building the search result page, Claude Code noticed that Lead has no userId, so ownership is checked only through the search. It also found one write in regenerate that skipped this filter. That write was safe because of the check just before it, but I added the filter and a test, and made it a rule in CLAUDE.md.
+- The review screen needed the same banned-word check as the AI drafts, but that check lived in the file that loads the AI SDK, and importing it into a browser component would have bundled the SDK. Claude Code moved the check into its own small file. Its plan also built the back link from known values (from=search or the inbox filters) instead of a ?back= path, which would have let a crafted link send users to another site.
 
 
 ## Where AI got things wrong
