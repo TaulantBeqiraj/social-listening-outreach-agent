@@ -1,8 +1,18 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { LeadStatus, Level, LifeEvent } from "@/generated/prisma/enums";
+import { LifeEventLabel, StatusBadge } from "@/components/lead-badges";
 import { LevelBadge } from "@/components/level-badge";
+import { ScoreBar } from "@/components/score-bar";
+import {
+  cellClass,
+  headClass,
+  headRowClass,
+  rowClass,
+  rowDelay,
+  tableWrapClass,
+} from "@/components/table-styles";
 import { timeAgo } from "@/lib/format";
-import { LIFE_EVENT_LABELS } from "@/lib/pipeline/presets";
 import { cn } from "@/lib/utils";
 
 export type LeadRow = {
@@ -18,40 +28,31 @@ export type LeadRow = {
   suggestedMessage: string | null;
 };
 
-export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
-  new: "New",
-  approved: "Approved",
-  contacted: "Contacted",
-  dismissed: "Dismissed",
-};
-
-const cellClass = "px-4 py-3.5 border-b border-secondary align-top";
-const headClass = "px-4 py-3 font-medium border-b";
-
 // linkQuery is added to each lead's link, so the review screen knows where
 // "Back" goes: the inbox with its filters, or "from=search".
 export function LeadsTable({
   leads,
-  emptyText,
+  empty,
   linkQuery,
 }: {
   leads: LeadRow[];
-  emptyText: string;
+  // Shown in place of the rows when there are no leads. Text, or text with a link.
+  empty: ReactNode;
   linkQuery: string;
 }) {
   const now = new Date();
   const suffix = linkQuery ? `?${linkQuery}` : "";
 
   return (
-    <div className="bg-card overflow-x-auto rounded-xl border">
-      <table className="w-full min-w-180 border-collapse">
+    <div className={tableWrapClass}>
+      <table className="w-full min-w-200 border-collapse">
         <thead>
-          <tr className="text-subtle-foreground text-left text-[13px]">
-            <th className={headClass}>Level</th>
+          <tr className={headRowClass}>
+            <th className={cn(headClass, "w-36")}>Level</th>
             <th className={headClass}>Post</th>
-            <th className={headClass}>Event</th>
-            <th className={cn(headClass, "text-right")}>Score</th>
-            <th className={headClass}>Status</th>
+            <th className={cn(headClass, "w-40")}>Event</th>
+            <th className={cn(headClass, "w-30")}>Score</th>
+            <th className={cn(headClass, "w-28")}>Status</th>
           </tr>
         </thead>
         <tbody className="[&>tr:last-child>td]:border-b-0">
@@ -59,24 +60,24 @@ export function LeadsTable({
             <tr>
               <td
                 colSpan={5}
-                className={cn(cellClass, "text-muted-foreground")}
+                className={cn(cellClass, "text-muted-foreground py-8")}
               >
-                {emptyText}
+                {empty}
               </td>
             </tr>
           )}
-          {leads.map((lead) => (
-            <tr key={lead.id}>
-              <td className={cellClass}>
+          {leads.map((lead, index) => (
+            <tr key={lead.id} className={rowClass} style={rowDelay(index)}>
+              <td className={cn(cellClass, "align-top")}>
                 <LevelBadge level={lead.level} />
               </td>
               <td className={cn(cellClass, "max-w-120")}>
-                <div className="text-muted-foreground text-[13px]">
+                <div className="text-muted-foreground">
                   <a
                     href={lead.postUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-subtle-foreground underline-offset-4 hover:underline"
+                    className="text-foreground font-medium underline-offset-4 hover:underline"
                   >
                     @{lead.authorHandle}
                   </a>{" "}
@@ -84,22 +85,20 @@ export function LeadsTable({
                 </div>
                 <Link
                   href={`/leads/${lead.id}${suffix}`}
-                  className="hover:text-subtle-foreground line-clamp-2 underline-offset-4 hover:underline"
+                  className="text-secondary-foreground hover:text-primary line-clamp-2 transition-colors"
                 >
                   {lead.text}
                 </Link>
               </td>
-              <td className={cn(cellClass, "whitespace-nowrap")}>
-                {LIFE_EVENT_LABELS[lead.lifeEvent]}
+              <td className={cn(cellClass, "align-top")}>
+                <LifeEventLabel event={lead.lifeEvent} />
               </td>
-              <td className={cn(cellClass, "text-right tabular-nums")}>
-                {lead.score}
+              <td className={cn(cellClass, "align-top")}>
+                <ScoreBar score={lead.score} level={lead.level} />
               </td>
-              <td className={cellClass}>
+              <td className={cn(cellClass, "align-top")}>
                 <div className="flex flex-col items-start gap-1">
-                  <span className="bg-secondary rounded-full px-2 py-0.5 text-xs font-medium">
-                    {LEAD_STATUS_LABELS[lead.status]}
-                  </span>
+                  <StatusBadge status={lead.status} />
                   {/* do_not_contact never gets a draft, so the marker would say nothing new. */}
                   {!lead.suggestedMessage &&
                     lead.level !== "do_not_contact" && (

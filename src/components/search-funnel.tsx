@@ -35,7 +35,7 @@ export function SearchFunnel({ counts }: { counts: FunnelCounts }) {
         {steps.map((step) => (
           <li
             key={step.label}
-            className="bg-card flex flex-col gap-1 rounded-xl border px-4 py-3"
+            className="surface flex flex-col gap-1 px-4 py-3.5"
           >
             <span className="text-subtle-foreground text-[13px]">
               {step.label}

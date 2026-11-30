@@ -18,7 +18,7 @@ export function LevelBadge({ level }: { level: Level }) {
   return (
     <span
       className={cn(
-        "rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
         LEVEL_COLORS[level],
       )}
     >

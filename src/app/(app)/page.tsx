@@ -32,10 +32,12 @@ export default async function NewSearchPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-280 flex-col gap-8 px-6 pt-8 pb-12">
+    <main className="page-shell motion-safe:animate-page-in gap-7">
       <div>
-        <h1 className="text-[28px] font-semibold tracking-tight">New search</h1>
-        <p className="text-subtle-foreground mt-1">
+        <h1 className="text-[30px] font-semibold tracking-[-0.02em]">
+          New search
+        </h1>
+        <p className="text-subtle-foreground mt-1.5">
           Find people on Bluesky talking about a life event. Nothing is posted
           or sent: a person reviews every lead.
         </p>

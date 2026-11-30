@@ -42,6 +42,66 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-approved: var(--approved);
+  --color-approved-foreground: var(--approved-foreground);
+  --color-danger-border: var(--danger-border);
+  --color-row-hover: var(--row-hover);
+  --color-table-head: var(--table-head);
+  --color-field: var(--field);
+  --color-event-new-baby: var(--event-new-baby);
+  --color-event-new-home: var(--event-new-home);
+  --color-event-loss-of-parent: var(--event-loss-of-parent);
+  --color-event-new-business: var(--event-new-business);
+  --color-event-other: var(--event-other);
+  --color-brand-panel: var(--brand-panel);
+  --color-brand-panel-text: var(--brand-panel-text);
+  --color-brand-panel-muted: var(--brand-panel-muted);
+  --color-avatar: var(--avatar);
+  /* Shadows from the prototype: a soft one for cards, a deeper one when a
+     clickable card or pill is lifted on hover, and a blue one for primary buttons. */
+  --shadow-card:
+    0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
+  --shadow-raised:
+    0 2px 4px rgb(15 23 42 / 0.06), 0 10px 28px rgb(15 23 42 / 0.1);
+  --shadow-login:
+    0 1px 2px rgb(15 23 42 / 0.04), 0 12px 40px rgb(15 23 42 / 0.08);
+  --shadow-primary:
+    0 1px 2px rgb(59 111 182 / 0.3), 0 6px 16px rgb(59 111 182 / 0.25);
+  --shadow-header: 0 1px 3px rgb(15 23 42 / 0.05);
+  /* The prototype's easing: a fast start and a soft stop. */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-page-in: page-in 0.38s var(--ease-soft) both;
+  --animate-row-in: row-in 0.32s var(--ease-soft) both;
+  --animate-bar-grow: bar-grow 0.6s var(--ease-soft) both;
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes bar-grow {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: -400px 0;
+    }
+    100% {
+      background-position: 400px 0;
+    }
+  }
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -55,36 +115,64 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* The UI style values from PLAN.md. Components use these variables, never the hex codes. */
+/* The UI style values from PLAN.md (the blue prototype, docs/design/Prototype.dc.html).
+   Components use these variables, never the hex codes. */
 :root {
-  --background: #fafafa;
-  --foreground: #18181b;
+  --background: #f5f6fa;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #18181b;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #18181b;
-  --primary: #18181b;
+  --popover-foreground: #0f172a;
+  --primary: #3b6fb6;
   --primary-foreground: #ffffff;
-  /* #f4f4f5: soft dividers, phrase chips and the neutral status badge. */
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  /* Secondary text (#52525b), between the main and the muted text. */
-  --subtle-foreground: #52525b;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: #991b1b;
-  /* Badge colours: green for normal, amber for sensitive, red for do_not_contact and failed. */
+  --primary-hover: #325f9c;
+  /* Soft blue: the selected nav tab, phrase chips, the "New" status and the score track. */
+  --primary-soft: #eef3fa;
+  --primary-soft-foreground: #24497a;
+  /* #f1f5f9: soft dividers, the grey status badges and hover backgrounds. */
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  /* Secondary text (#475569), between the main and the muted text. */
+  --subtle-foreground: #475569;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #b91c1c;
+  /* Badge colours: green for normal and done, amber for sensitive, red for
+     do_not_contact and failed. */
   --success: #dcfce7;
   --success-foreground: #166534;
   --warning: #fef3c7;
   --warning-foreground: #92400e;
   --danger: #fee2e2;
   --danger-foreground: #991b1b;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #a1a1aa;
+  --danger-border: #fecaca;
+  /* The "Approved" lead status. A different green from the normal level on purpose,
+     as in the prototype. */
+  --approved: #ecfdf5;
+  --approved-foreground: #065f46;
+  /* Life events. Used for dots, borders and tints only, never as small text: the
+     teal and green are below WCAG AA contrast as text on white. */
+  --event-new-baby: #db2777;
+  --event-new-home: #0d9488;
+  --event-loss-of-parent: #7c3aed;
+  --event-new-business: #059669;
+  --event-other: #64748b;
+  /* The navy panel of the login page and its two text tints. */
+  --brand-panel: #1e3354;
+  --brand-panel-text: #d6e2f3;
+  --brand-panel-muted: #9db7dd;
+  /* The round initial in the header and on the review page. */
+  --avatar: #d6e2f3;
+  --row-hover: #f7f9fd;
+  --table-head: #fafbfd;
+  /* Background of text fields that hold content: the phrase box and the message. */
+  --field: #fbfcfe;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #3b6fb6;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -141,9 +229,45 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-sm text-foreground;
+    @apply bg-background text-sm leading-normal text-foreground;
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* The white card used on every page: a thin border and a soft shadow together, so
+   it stays visible on a dim or low-contrast screen. */
+@utility surface {
+  @apply bg-card rounded-[14px] border shadow-card;
+}
+
+/* The width and padding of every signed-in page. Less side padding on a phone. */
+@utility page-shell {
+  @apply mx-auto flex w-full max-w-280 flex-col px-4 pt-9 pb-14 sm:px-6;
+}
+
+/* Text links (back links, "Open the post"): blue, darker on hover. */
+@utility text-link {
+  @apply text-primary hover:text-primary-soft-foreground font-medium underline-offset-4 transition-colors;
+}
+
+/* The loading placeholder: a light band moving across a grey block. */
+@utility skeleton-shimmer {
+  background: linear-gradient(90deg, #eef0f5 0%, #f7f8fb 40%, #eef0f5 80%);
+  background-size: 800px 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+/* Every animation and hover movement in the app stops for people who asked their
+   system for less motion. Components also use motion-safe:, this is the safety net. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

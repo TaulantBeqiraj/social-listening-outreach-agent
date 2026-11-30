@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { LEAD_STATUS_LABELS } from "@/components/leads-table";
+import { LEAD_STATUS_LABELS } from "@/components/lead-badges";
 import { LEVEL_LABELS } from "@/components/level-badge";
+import { SelectBox } from "@/components/select-box";
 import {
   type LeadFilters as Filters,
   leadFiltersToQuery,
@@ -60,7 +61,7 @@ export function LeadFilters({ current }: { current: Filters }) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-end gap-4 transition-opacity",
+        "flex flex-wrap items-end gap-3 transition-opacity",
         isPending && "opacity-60",
       )}
     >
@@ -95,7 +96,7 @@ export function LeadFilters({ current }: { current: Filters }) {
       <Link
         href="/leads"
         scroll={false}
-        className="text-subtle-foreground hover:text-foreground flex h-9 items-center px-3 underline-offset-4 hover:underline"
+        className="text-link flex h-9.5 items-center px-3"
       >
         Clear filters
       </Link>
@@ -117,22 +118,22 @@ function FilterSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-subtle-foreground text-[13px]">
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-[13px] font-medium">
         {label}
       </label>
-      <select
+      <SelectBox
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="bg-card focus-visible:border-ring h-9 min-w-35 rounded-lg border px-2.5 outline-none"
+        className="h-9.5 min-w-35"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </SelectBox>
     </div>
   );
 }

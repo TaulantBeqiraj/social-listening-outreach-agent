@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { LeadStatus } from "@/generated/prisma/enums";
 import { draftMessage } from "@/lib/ai/draft";
@@ -94,6 +95,10 @@ export async function deleteLead(leadId: unknown) {
       where: { id: id.data, search: { userId: user.id } },
     });
     if (count === 0) return fail("Lead not found.");
+    // The screen moves to another page after a delete, and the layout (with the
+    // header's count of new leads) does not render again on its own. The other
+    // actions refresh the page, which renders the layout again.
+    revalidatePath("/", "layout");
     return { ok: true as const };
   } catch (error) {
     console.error("Delete failed:", (error as Error).name);

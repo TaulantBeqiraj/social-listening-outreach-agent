@@ -1,5 +1,14 @@
 import Link from "next/link";
 import type { LifeEvent, SearchStatus } from "@/generated/prisma/enums";
+import { EventDot } from "@/components/lead-badges";
+import {
+  cellClass,
+  headClass,
+  headRowClass,
+  rowClass,
+  rowDelay,
+  tableWrapClass,
+} from "@/components/table-styles";
 import { formatSearchTime } from "@/lib/format";
 import { LIFE_EVENT_LABELS } from "@/lib/pipeline/presets";
 import { displayedStatus } from "@/lib/search-status";
@@ -30,8 +39,12 @@ function describeKeywords(keywords: string[]) {
     : `${keywords.length} phrases`;
 }
 
-const cellClass = "px-4 py-3.5 border-b border-secondary";
-const headClass = "px-4 py-3 font-medium border-b";
+// Done green, running blue, failed red, as in the prototype.
+const STATUS_COLORS: Record<SearchStatus, string> = {
+  running: "bg-primary-soft text-primary-soft-foreground",
+  done: "bg-success text-success-foreground",
+  failed: "bg-danger text-danger-foreground",
+};
 
 export function RecentSearches({ searches }: { searches: RecentSearch[] }) {
   const now = new Date();
@@ -39,10 +52,10 @@ export function RecentSearches({ searches }: { searches: RecentSearch[] }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Recent searches</h2>
-      <div className="bg-card overflow-x-auto rounded-xl border">
+      <div className={tableWrapClass}>
         <table className="w-full min-w-180 border-collapse">
           <thead>
-            <tr className="text-subtle-foreground text-left text-[13px]">
+            <tr className={headRowClass}>
               <th className={headClass}>Search</th>
               <th className={headClass}>Ran</th>
               <th className={headClass}>Fetched → filtered → leads</th>
@@ -57,19 +70,24 @@ export function RecentSearches({ searches }: { searches: RecentSearch[] }) {
               <tr>
                 <td
                   colSpan={5}
-                  className={cn(cellClass, "text-muted-foreground")}
+                  className={cn(cellClass, "text-muted-foreground py-8")}
                 >
                   No searches yet. Run your first search above.
                 </td>
               </tr>
             )}
-            {searches.map((stored) => {
+            {searches.map((stored, index) => {
               // An old "running" search is shown as failed, see displayedStatus.
               const search = { ...stored, ...displayedStatus(stored, now) };
               return (
-                <tr key={search.id}>
+                <tr
+                  key={search.id}
+                  className={rowClass}
+                  style={rowDelay(index)}
+                >
                   <td className={cellClass}>
-                    <div className="font-medium">
+                    <div className="flex items-center gap-2 font-semibold">
+                      <EventDot event={search.lifeEvent ?? "other"} />
                       {search.lifeEvent
                         ? LIFE_EVENT_LABELS[search.lifeEvent]
                         : "Custom"}
@@ -95,10 +113,8 @@ export function RecentSearches({ searches }: { searches: RecentSearch[] }) {
                   <td className={cellClass}>
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-medium",
-                        search.status === "failed"
-                          ? "bg-danger text-danger-foreground"
-                          : "bg-secondary",
+                        "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                        STATUS_COLORS[search.status],
                       )}
                     >
                       {STATUS_LABELS[search.status]}
@@ -106,13 +122,13 @@ export function RecentSearches({ searches }: { searches: RecentSearch[] }) {
                   </td>
                   <td className={cn(cellClass, "text-right")}>
                     {search.status === "failed" ? (
-                      <span className="text-subtle-foreground text-[13px]">
+                      <span className="text-danger-foreground text-[13px]">
                         {search.error}
                       </span>
                     ) : (
                       <Link
                         href={`/searches/${search.id}`}
-                        className="underline underline-offset-4 hover:text-subtle-foreground"
+                        className="text-link whitespace-nowrap"
                       >
                         {search.status === "done" ? "View leads" : "View"}
                       </Link>

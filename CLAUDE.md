@@ -55,41 +55,73 @@ Not used on purpose: Supabase client for data queries (Prisma does that), row-le
 ```
 src/
   app/
-    (auth)/login/page.tsx
-    (app)/layout.tsx               signed-in layout, calls requireUser()
-    (app)/page.tsx                 new search form + recent searches
-    (app)/searches/[id]/page.tsx   funnel + leads of one search
-    (app)/leads/page.tsx           inbox with filters
-    (app)/leads/[id]/page.tsx      review screen
-    api/keep-alive/route.ts        daily cron: one tiny query so Supabase does not pause
-  proxy.ts                         refreshes the login session on each request
+    layout.tsx                         root layout: html, body, Geist font
+    globals.css                        theme variables (all colours), shadows, motion
+    global-error.tsx                   last safety net when the root layout fails
+    (auth)/login/page.tsx              split login page with the brand panel
+    (app)/layout.tsx                   signed-in layout, calls requireUser(), counts new leads
+    (app)/page.tsx                     new search form + recent searches
+    (app)/loading.tsx                  skeleton for the new search page
+    (app)/error.tsx                    "could not be loaded" + Try again for signed-in pages
+    (app)/not-found.tsx                missing (or another user's) lead or search
+    (app)/searches/[id]/page.tsx       funnel + leads of one search
+    (app)/searches/[id]/loading.tsx    skeleton for a search
+    (app)/leads/page.tsx               inbox with filters
+    (app)/leads/loading.tsx            skeleton for the inbox
+    (app)/leads/[id]/page.tsx          review screen
+    (app)/leads/[id]/loading.tsx       skeleton for the review screen
+    api/keep-alive/route.ts            daily cron: one tiny query so Supabase does not pause
+  proxy.ts                             refreshes the login session on each request
   actions/
-    auth.ts                        signIn, signOut
-    search.ts                      runSearch server action
-    leads.ts                       approve, markContacted, dismiss, regenerate, delete
+    auth.ts                            signIn, signOut
+    search.ts                          runSearch server action (hourly limit, then the pipeline)
+    leads.ts                           approve, markContacted, dismiss, regenerate, delete
   lib/
-    auth.ts                        requireUser() helper
-    prisma.ts                      single Prisma client instance
-    limits.ts                      all limits as named constants
-    supabase/                      server Supabase client (auth only)
+    auth.ts                            requireUser() helper
+    prisma.ts                          single Prisma client instance
+    limits.ts                          all limits as named constants
+    search-limit.ts                    searches per hour per user
+    search-status.ts                   shows an old "running" search as failed
+    lead-filters.ts                    inbox filters: URL params <-> Prisma where
+    review-back-link.ts                where "Back" goes from the review screen
+    format.ts                          dates and "time ago"
+    utils.ts                           cn() class name helper
+    supabase/server.ts                 server Supabase client (auth only)
     sources/
-      types.ts                     SourceAdapter + NormalizedPost
-      bluesky.ts                   the only adapter for now
+      types.ts                         SourceAdapter + NormalizedPost
+      bluesky.ts                       the only adapter for now
     pipeline/
-      run-search.ts                fetch -> filter -> judge -> draft -> save
-      draft-leads.ts               which leads get a draft during a search
-      filters.ts                   free code filters (pure functions)
-      presets.ts                   first-person phrases per life event
+      run-search.ts                    fetch -> filter -> judge -> draft -> save
+      draft-leads.ts                   which leads get a draft during a search
+      filters.ts                       free code filters (pure functions)
+      presets.ts                       first-person phrases per life event
     ai/
-      client.ts                    the ONLY file that names the AI provider and model
-      judge.ts                     classify a batch of posts
-      draft.ts                     write one message
-      prompts.ts                   prompt text, kept apart from code
-  components/                      shadcn/ui + app components
+      client.ts                        the ONLY file that names the AI provider and model
+      judge.ts                         classify a batch of posts
+      draft.ts                         write one message
+      draft-checks.ts                  banned words, links, length (also used in the browser)
+      prompts.ts                       prompt text, kept apart from code
+  components/
+    ui/                                shadcn/ui: button, input, label, skeleton
+    app-nav.tsx                        New search / Leads tabs with the new-lead count
+    logo-mark.tsx                      the blue logo tile
+    login-form.tsx                     email + password form
+    search-form.tsx                    life event, phrases, time window, Run search
+    recent-searches.tsx                table of the user's last searches
+    search-funnel.tsx                  fetched -> filtered -> sent to AI -> leads
+    leads-table.tsx                    leads table (inbox and search page)
+    lead-filters.tsx                   inbox filter dropdowns
+    lead-review.tsx                    message editor and review actions
+    lead-badges.tsx                    colour map + status badge and life-event dot
+    level-badge.tsx                    normal / sensitive / do_not_contact badge
+    score-bar.tsx                      score as a number and a bar
+    select-box.tsx                     native select with its own chevron
+    table-styles.ts                    classes shared by the two tables, row stagger
+    skeletons.tsx                      skeleton pieces for the loading.tsx files
 prisma/schema.prisma
-scripts/                           small manual scripts (try-bluesky, judge-fixtures, seed-demo)
-tests/                             Vitest tests + fixtures/posts.json
-docs/notes/                        step notes, one per step (kept local, listed in .gitignore)
+scripts/                               small manual scripts (create-demo-user, try-bluesky, save-fixtures, judge-fixtures, draft-fixtures)
+tests/                                 Vitest tests + fixtures/posts.json and fixtures/labels.json
+docs/notes/                            step notes, one per step (kept local, listed in .gitignore)
 ```
 
 The pipeline (each step is a separate, testable function):

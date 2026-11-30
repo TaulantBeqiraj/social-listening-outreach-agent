@@ -10,6 +10,8 @@ vi.mock("@/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/lib/auth", () => ({
   requireUser: vi.fn(async () => ({ id: "user-a" })),
 }));
+// revalidatePath needs a running Next.js request.
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 // actions/leads.ts also holds regenerate, which loads the AI client.
 vi.mock("@/lib/ai/draft", () => ({ draftMessage: vi.fn() }));
 

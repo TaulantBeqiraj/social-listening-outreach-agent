@@ -218,6 +218,30 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why:** The funnel records what the search found at the time it ran, like the other counts.
 - **Consequence:** After a delete, the funnel can show more leads than the list below it.
 
+### Ten searches per user per hour (30 Nov)
+- **Decision:** A user can start at most `MAX_SEARCHES_PER_HOUR = 10` searches in any 60 minutes. Every started search counts, failed ones too, and the check runs before the search row is created. The message says how many minutes are left.
+- **Why:** One search makes up to about 14 Gemini requests, and the free tier allows 500 a day. Failed searches also used Bluesky and AI requests. 10 and not 5, because all reviewers sign in with the same demo account and share the limit.
+- **Trade-off:** Two searches started at the same moment can both pass the count, so the limit can be passed by one. A database lock would fix this, but it is not worth it for a simple limit.
+
+### Blue visual style from the prototype (30 Nov)
+- **Decision:** The neutral near-black style of steps 12 to 15 is replaced by the blue prototype (`docs/design/Prototype.dc.html`, version B). All colours are theme variables in `globals.css`. The life-event and status colours are mapped once, in `lead-badges.tsx`. PLAN.md's UI style section now describes this style.
+- **Why:** The near-black style looked unfinished for a product demo. A single blue makes the main action easier to find.
+- **Differences from the prototype:** The selected life-event pill keeps dark text, because the prototype's teal and green text is below WCAG AA contrast (about 3.6:1). Cards keep a 1px border together with the shadow, so they don't look faint on a dim screen. The header has a light shadow.
+
+### Prototype parts not built (30 Nov)
+- **Decision:** No progress steps while a search runs, only a spinner and "Searching… this can take a few minutes". Recent searches stay a table, not the prototype's card grid. The review screen keeps the step-15 button layout, only restyled.
+- **Why:** The server sends nothing until a search ends, so progress steps would be made up. The table shows the time and the filtered count, which the cards leave out. The step-15 actions and their confirm dialogs were already tested, and moving them on the last build day risked breaking them.
+
+### Count of new leads in the header (30 Nov)
+- **Decision:** The signed-in layout counts the user's new leads for the badge on "Leads". `runSearch` and `deleteLead` call `revalidatePath("/", "layout")`. The other lead actions already refresh the page. If the count fails, the badge is hidden instead of the page failing.
+- **Why:** Layouts do not render again on client-side navigation, so without this the badge would show an old number after a search or a delete. An error in the layout cannot be caught by `(app)/error.tsx`, which sits inside it, so it would replace every page.
+- **Consequence:** One small count query more for each page load.
+
+### A one-row header at every width (30 Nov)
+- **Decision:** The header is always one row. What does not fit is left out, never wrapped or cut short. The email and avatar show only from 1024px wide, the name "Outreach Agent" from 640px, and the logo tile from 360px. New search, Leads and Sign out are always there.
+- **Why:** A two-row header on a phone took too much space and looked unbalanced, and an email cut short with "…" says little. The email is only a reminder of who is signed in, so it can go first.
+- **Trade-off:** On a phone or tablet the signed-in email is not visible.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -243,6 +267,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - Claude Code found that the rule in our own plan, "3 calls at once stays under 15 requests per minute", was wrong, because it limits calls running together and not calls started per minute. The fix is a cap of 12 drafts per search.
 - While building the search result page, Claude Code noticed that Lead has no userId, so ownership is checked only through the search. It also found one write in regenerate that skipped this filter. That write was safe because of the check just before it, but I added the filter and a test, and made it a rule in CLAUDE.md.
 - The review screen needed the same banned-word check as the AI drafts, but that check lived in the file that loads the AI SDK, and importing it into a browser component would have bundled the SDK. Claude Code moved the check into its own small file. Its plan also built the back link from known values (from=search or the inbox filters) instead of a ?back= path, which would have let a crafted link send users to another site.
+- Before adding the count of new leads to the header, Claude Code checked the Next 16 docs. They showed that (app)/error.tsx cannot catch errors from the layout above it, so a database hiccup in the count would have broken every signed-in page. The count now fails quietly and only hides the badge.
 
 
 ## Where AI got things wrong
@@ -260,6 +285,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - Claude Code's first plan for the test posts fetched real posts about the death of a parent and reworded them. I changed it so that the grief and do-not-contact posts are written from scratch, which means no real post about someone's loss was fetched, read or stored. The cost is that those 12 posts are synthetic, and I say so in the write-up.
 - The draft model gave people feelings they never wrote ("deeply frustrating"), added cosy details and, in one case, repeated a person's worry back to them. Two prompt versions reduced this but did not remove it, so the write-up says that a person's review is the safeguard.
 - Claude Code's plan for the search result page told the user to reload a `running` search in a minute. It missed its own step 12 note that a search whose function is stopped stays `running` forever. I added a rule: a search still running after 6 minutes is shown as failed. The rule only changes what is displayed.
+- In step 16 Claude Code reported that the tables "keep their horizontal scroll" on phones without measuring it. When asked to find the overflow, it measured every page at 375px in headless Chrome. The cause was a screen-reader-only table header that escaped its scroll box because the box wasn't positioned, a bug present since step 12. It fixed the box rather than hiding the overflow on the page.
 
 
 ## What I would build next with another month

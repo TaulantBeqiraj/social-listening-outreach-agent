@@ -54,7 +54,7 @@ const PROBLEM_TEXT: Record<DraftProblem, string> = {
 const CONNECTION_ERROR =
   "Could not reach the server. Check your connection and try again.";
 
-const secondaryClass = "h-10 bg-card";
+const secondaryClass = "h-10.5 rounded-[10px]";
 
 export function LeadReview({
   lead,
@@ -250,7 +250,7 @@ export function LeadReview({
   // do_not_contact: the reason is on the left, here only Dismiss and Delete.
   if (lead.level === "do_not_contact") {
     return (
-      <section className="bg-card flex min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-xl border p-5">
+      <section className="surface flex min-w-0 flex-[1_1_420px] flex-col gap-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <div
             aria-hidden="true"
@@ -290,7 +290,7 @@ export function LeadReview({
             variant="outline"
             onClick={handleDelete}
             disabled={isPending}
-            className="text-destructive hover:text-destructive h-10 border-[#fecaca] bg-card"
+            className="text-destructive hover:text-destructive border-danger-border h-10.5 rounded-[10px]"
           >
             {spinnerOr("delete", "Delete lead and stored post")}
           </Button>
@@ -304,7 +304,7 @@ export function LeadReview({
   if (!isOpen) {
     const stored = lead.finalMessage ?? lead.suggestedMessage;
     return (
-      <section className="bg-card flex min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-xl border p-5">
+      <section className="surface flex min-w-0 flex-[1_1_420px] flex-col gap-4 p-5 sm:p-6">
         <h2 className="text-[15px] font-semibold">
           {lead.status === "contacted" ? "Message sent" : "Lead dismissed"}
         </h2>
@@ -332,7 +332,7 @@ export function LeadReview({
   else if (isEdited) source = "AI draft · edited by you";
 
   return (
-    <section className="bg-card flex min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-xl border p-5">
+    <section className="surface flex min-w-0 flex-[1_1_420px] flex-col gap-4 p-5 sm:p-6">
       {lead.level === "sensitive" && (
         <div className="bg-warning text-warning-foreground flex gap-2.5 rounded-lg px-3.5 py-3 text-[13px]">
           <TriangleExclamationPoint
@@ -347,10 +347,12 @@ export function LeadReview({
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor="message" className="text-[15px] font-semibold">
+        <label htmlFor="message" className="text-base font-semibold">
           Your message
         </label>
-        <span className="text-muted-foreground text-xs">{source}</span>
+        <span className="bg-primary-soft text-primary-soft-foreground rounded-full px-2.5 py-0.5 text-xs font-medium">
+          {source}
+        </span>
       </div>
 
       {!lead.suggestedMessage && (
@@ -366,7 +368,7 @@ export function LeadReview({
         value={message}
         onChange={(event) => setMessage(event.target.value)}
         disabled={isPending}
-        className="focus-visible:border-ring w-full resize-y rounded-lg border p-3 text-[15px] leading-relaxed outline-none disabled:opacity-70"
+        className="bg-field focus-visible:border-ring focus-visible:ring-ring/30 w-full resize-y rounded-[10px] border p-3 text-[15px] leading-relaxed outline-none focus-visible:ring-3 disabled:opacity-70"
       />
       <div className="text-muted-foreground flex justify-between gap-3 text-xs">
         <span>No insurance, prices or links in a first message.</span>
@@ -388,7 +390,7 @@ export function LeadReview({
       <Button
         onClick={handleCopy}
         disabled={isPending || !canSend}
-        className="h-11 gap-2"
+        className="h-11 gap-2 rounded-[10px]"
       >
         {running === "copy" ? (
           <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -438,7 +440,7 @@ export function LeadReview({
             href={GUIDELINES_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-4"
+            className="text-link"
           >
             Read the guidelines
           </a>

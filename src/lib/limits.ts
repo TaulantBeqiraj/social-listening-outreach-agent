@@ -91,3 +91,8 @@ export const STALE_SEARCH_MINUTES = 6;
 // Leads shown in the inbox, newest first. No paging: a small team reviews its
 // leads well before there are this many, and the page says when more exist.
 export const LEADS_SHOWN = 100;
+
+// Searches one user may start in any 60 minutes. Each search makes up to about 14
+// Gemini requests, and the free tier allows 500 a day. 10 rather than 5, because
+// every reviewer signs in with the same demo account and shares this limit.
+export const MAX_SEARCHES_PER_HOUR = 10;

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outreach Agent prototype, blue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3b6fb6}a:hover{color:#24497a}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes grow{from{width:0}}
+.view{animation:viewIn .38s cubic-bezier(.2,.8,.2,1) both}
+.row{animation:rowIn .32s cubic-bezier(.2,.8,.2,1) both}
+.row:nth-child(2){animation-delay:.04s}.row:nth-child(3){animation-delay:.08s}.row:nth-child(4){animation-delay:.12s}.row:nth-child(5){animation-delay:.16s}.row:nth-child(6){animation-delay:.2s}
+.row:hover{background:#f7f9fd}
+.sk{background:linear-gradient(90deg,#eef0f5 0%,#f7f8fb 40%,#eef0f5 80%);background-size:800px 100%;animation:shimmer 1.2s linear infinite;border-radius:6px}
+.spin{animation:spin .8s linear infinite}
+.lift{transition:transform .18s ease,box-shadow .18s ease}
+.lift:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(15,23,42,.06),0 10px 28px rgba(15,23,42,.10)}
+.btn{transition:background .15s ease,transform .1s ease,box-shadow .15s ease}
+.btn:hover{background:#325f9c}
+.btn:active{transform:scale(.98)}
+.navlink{transition:background .2s ease,color .2s ease}
+.bar{animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.view,.row,.bar{animation:none}.sk{animation:none}.lift,.btn,.navlink{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #f5f6fa; font-family: 'Geist', system-ui, sans-serif; color: #0f172a; font-size: 14px; line-height: 1.5">
+
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+    <div class="view" style="min-height: 100vh; display: flex; flex-wrap: wrap">
+      <section style="flex: 1 1 420px; background: #1e3354; color: #ffffff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+        <div style="display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px">
+          <span style="width: 32px; height: 32px; border-radius: 8px; background: #3b6fb6; display: inline-flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 9-9"/><path d="M3 11a5 5 0 0 1 5-5"/><circle cx="4" cy="10" r="1"/><path d="M12 22a10 10 0 0 0 10-10"/></svg>
+          </span>
+          Outreach Agent
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 20px; max-width: 440px">
+          <h1 style="margin: 0; font-size: 36px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em">Find the moments that matter, and reply like a person.</h1>
+          <p style="margin: 0; color: #c8d6ec; font-size: 15px">Search public Bluesky posts about life events. The AI suggests a reply, and a person reviews every message before anything is sent.</p>
+          <div style="display: flex; flex-direction: column; gap: 10px; color: #d6e2f3">
+            <span style="display: flex; gap: 10px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9db7dd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Only public posts, through the official API</span>
+            <span style="display: flex; gap: 10px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9db7dd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sensitive posts are flagged, some are never contacted</span>
+            <span style="display: flex; gap: 10px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9db7dd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Nothing is ever sent automatically</span>
+          </div>
+        </div>
+        <span style="color: #9db7dd; font-size: 13px">Demo build</span>
+      </section>
+      <section style="flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 48px 24px">
+        <div style="width: 100%; max-width: 380px; background: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 40px rgba(15,23,42,.08); display: flex; flex-direction: column; gap: 20px">
+          <div>
+            <h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Sign in</h2>
+            <p style="margin: 4px 0 0; color: #64748b">Use the demo account you were given.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="email" style="font-weight: 500">Email</label>
+            <input id="email" value="demo@outreach.app" style="height: 42px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; color: #0f172a">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="password" style="font-weight: 500">Password</label>
+            <input id="password" type="password" value="password" style="height: 42px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit">
+          </div>
+          <button class="btn" onClick="{{ signIn }}" style="height: 44px; border: 0; border-radius: 8px; background: #3b6fb6; color: #ffffff; font: inherit; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 1px 2px rgba(59,111,182,.3), 0 4px 12px rgba(59,111,182,.25)">
+            <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg></sc-if>
+            {{ signInLabel }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+    <header style="position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); border-bottom: 1px solid #e2e8f0">
+      <div style="max-width: 1120px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+        <div style="display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px">
+          <span style="width: 28px; height: 28px; border-radius: 8px; background: #3b6fb6; display: inline-flex; align-items: center; justify-content: center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 9-9"/><path d="M3 11a5 5 0 0 1 5-5"/><circle cx="4" cy="10" r="1"/><path d="M12 22a10 10 0 0 0 10-10"/></svg>
+          </span>
+          Outreach Agent
+        </div>
+        <nav style="display: flex; gap: 4px; flex-grow: 1">
+          <button class="navlink" onClick="{{ goSearch }}" style="{{ navSearch }}">New search</button>
+          <button class="navlink" onClick="{{ goLeads }}" style="{{ navLeads }}">Leads <span style="margin-left: 6px; padding: 0 7px; border-radius: 999px; background: #3b6fb6; color: #ffffff; font-size: 11px; font-weight: 600">5</span></button>
+        </nav>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="width: 30px; height: 30px; border-radius: 999px; background: #d6e2f3; color: #24497a; font-weight: 600; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">D</span>
+          <span style="color: #475569">demo@outreach.app</span>
+          <button onClick="{{ signOut }}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; font: inherit; font-weight: 500; color: #0f172a">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <sc-if value="{{ isSearch }}" hint-placeholder-val="{{ true }}">
+      <main class="view" style="max-width: 1120px; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 28px">
+        <div>
+          <h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em">New search</h1>
+          <p style="margin: 6px 0 0; color: #475569">Find people on Bluesky talking about a life event. Nothing is posted or sent: a person reviews every lead.</p>
+        </div>
+
+        <section style="background: #ffffff; border-radius: 14px; padding: 28px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span style="font-weight: 500">Life event</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <sc-for list="{{ events }}" as="ev" hint-placeholder-count="5">
+                <button class="lift" onClick="{{ ev.pick }}" style="{{ ev.style }}">
+                  <span style="{{ ev.dot }}"></span>{{ ev.label }}
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <label for="phrases" style="font-weight: 500">Phrases and hashtags</label>
+            <div id="phrases" style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fbfcfe">
+              <sc-for list="{{ phrases }}" as="p" hint-placeholder-count="5">
+                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 8px; background: #eef3fa; color: #24497a; font-weight: 500">{{ p }} <button aria-label="Remove phrase" style="border: 0; background: none; padding: 2px; color: #5a86c4; display: inline-flex"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+              </sc-for>
+              <input aria-label="Add a phrase" placeholder="Add a phrase or #hashtag" style="flex: 1 1 180px; border: 0; outline: none; font: inherit; padding: 4px; min-width: 0; background: transparent">
+            </div>
+            <span style="color: #64748b; font-size: 13px">First-person phrases find people living the event, not news or ads about it.</span>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="window" style="font-weight: 500">Time window</label>
+              <div style="position: relative; display: inline-block"><select id="window" style="height: 42px; padding: 0 36px 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; background: #ffffff; min-width: 180px; appearance: none; -webkit-appearance: none; cursor: pointer; width: 100%">
+                <option>Last 7 days</option>
+                <option>Last 14 days</option>
+                <option>Last 30 days</option>
+              </select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div>
+            </div>
+            <div style="flex-grow: 1"></div>
+            <span style="color: #64748b; font-size: 13px">Bluesky · English · up to 300 posts</span>
+            <button class="btn" onClick="{{ runSearch }}" style="height: 46px; padding: 0 22px; border-radius: 10px; border: 0; background: #3b6fb6; color: #ffffff; font: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(59,111,182,.3), 0 6px 16px rgba(59,111,182,.25)">
+              <sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}"><svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg></sc-if>
+              <sc-if value="{{ notSearching }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></sc-if>
+              {{ searchLabel }}
+            </button>
+          </div>
+
+          <sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+            <div class="view" style="border-radius: 10px; background: #f7f9fd; border: 1px solid #d6e2f3; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; flex-wrap: wrap; gap: 20px">
+                <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+                  <span style="{{ s.style }}"><span style="{{ s.dot }}"></span>{{ s.label }}</span>
+                </sc-for>
+              </div>
+              <div style="height: 6px; border-radius: 999px; background: #d6e2f3; overflow: hidden"><div style="{{ progressStyle }}"></div></div>
+            </div>
+          </sc-if>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600">Recent searches</h2>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+            <div class="lift" style="background: #ffffff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 999px; background: #db2777"></span>New baby</span><span style="padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500">Done</span></div>
+              <span style="color: #64748b; font-size: 13px">5 phrases · last 7 days · 2 hours ago</span>
+              <div style="display: flex; gap: 14px; font-variant-numeric: tabular-nums"><span><strong>[N]</strong> <span style="color: #64748b">fetched</span></span><span><strong>[N]</strong> <span style="color: #64748b">leads</span></span></div>
+            </div>
+            <div class="lift" style="background: #ffffff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 999px; background: #0d9488"></span>New home</span><span style="padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500">Done</span></div>
+              <span style="color: #64748b; font-size: 13px">6 phrases · last 14 days · yesterday</span>
+              <div style="display: flex; gap: 14px; font-variant-numeric: tabular-nums"><span><strong>[N]</strong> <span style="color: #64748b">fetched</span></span><span><strong>[N]</strong> <span style="color: #64748b">leads</span></span></div>
+            </div>
+            <div class="lift" style="background: #ffffff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 999px; background: #64748b"></span>Custom</span><span style="padding: 2px 8px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 500">Failed</span></div>
+              <span style="color: #64748b; font-size: 13px">1 phrase · last 7 days · yesterday</span>
+              <span style="color: #991b1b; font-size: 13px">AI limit reached, try again later</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ isLeads }}" hint-placeholder-val="{{ false }}">
+      <main class="view" style="max-width: 1120px; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div>
+            <h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em">Leads</h1>
+            <p style="margin: 6px 0 0; color: #475569">Every lead from your searches, newest first. Open one to review its message.</p>
+          </div>
+          <div style="display: flex; gap: 10px">
+            <span style="padding: 6px 12px; border-radius: 10px; background: #eef3fa; color: #24497a"><strong>[N]</strong> new</span>
+            <span style="padding: 6px 12px; border-radius: 10px; background: #ecfdf5; color: #065f46"><strong>[N]</strong> approved</span>
+            <span style="padding: 6px 12px; border-radius: 10px; background: #f1f5f9; color: #334155"><strong>[N]</strong> contacted</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="f-status" style="font-size: 13px; font-weight: 500">Status</label><div style="position: relative; display: inline-block"><select id="f-status" style="height: 38px; padding: 0 36px 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; background: #ffffff; min-width: 140px; appearance: none; -webkit-appearance: none; cursor: pointer; width: 100%"><option>New</option><option>Approved</option><option>Contacted</option><option>Dismissed</option><option>All</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="f-event" style="font-size: 13px; font-weight: 500">Life event</label><div style="position: relative; display: inline-block"><select id="f-event" style="height: 38px; padding: 0 36px 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; background: #ffffff; min-width: 160px; appearance: none; -webkit-appearance: none; cursor: pointer; width: 100%"><option>All events</option><option>New baby</option><option>New home</option><option>Loss of a parent</option><option>New business</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="f-level" style="font-size: 13px; font-weight: 500">Level</label><div style="position: relative; display: inline-block"><select id="f-level" style="height: 38px; padding: 0 36px 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; background: #ffffff; min-width: 160px; appearance: none; -webkit-appearance: none; cursor: pointer; width: 100%"><option>All levels</option><option>Normal</option><option>Sensitive</option><option>Do not contact</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><label for="f-score" style="font-size: 13px; font-weight: 500">Minimum score</label><div style="position: relative; display: inline-block"><select id="f-score" style="height: 38px; padding: 0 36px 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; background: #ffffff; min-width: 120px; appearance: none; -webkit-appearance: none; cursor: pointer; width: 100%"><option>60</option><option>70</option><option>80</option><option>90</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          <button onClick="{{ reloadLeads }}" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 0; background: none; color: #3b6fb6; font: inherit; font-weight: 500">Clear filters</button>
+        </div>
+
+        <div style="background: #ffffff; border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); overflow-x: auto">
+          <table style="width: 100%; border-collapse: collapse; min-width: 860px">
+            <thead>
+              <tr style="text-align: left; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; background: #fafbfd">
+                <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e2e8f0; width: 140px">Level</th>
+                <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e2e8f0">Post</th>
+                <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e2e8f0; width: 150px">Event</th>
+                <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e2e8f0; width: 120px">Score</th>
+                <th style="padding: 12px 16px; font-weight: 500; border-bottom: 1px solid #e2e8f0; width: 110px">Status</th>
+              </tr>
+            </thead>
+            <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+              <tbody>
+                <sc-for list="{{ skeletonRows }}" as="k" hint-placeholder-count="5">
+                  <tr>
+                    <td style="padding: 18px 16px; border-bottom: 1px solid #f1f5f9"><div class="sk" style="width: 76px; height: 20px; border-radius: 999px"></div></td>
+                    <td style="padding: 18px 16px; border-bottom: 1px solid #f1f5f9"><div class="sk" style="width: 140px; height: 12px"></div><div class="sk" style="width: 90%; height: 12px; margin-top: 10px"></div></td>
+                    <td style="padding: 18px 16px; border-bottom: 1px solid #f1f5f9"><div class="sk" style="width: 90px; height: 12px"></div></td>
+                    <td style="padding: 18px 16px; border-bottom: 1px solid #f1f5f9"><div class="sk" style="width: 70px; height: 8px; border-radius: 999px"></div></td>
+                    <td style="padding: 18px 16px; border-bottom: 1px solid #f1f5f9"><div class="sk" style="width: 56px; height: 20px; border-radius: 999px"></div></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </sc-if>
+            <sc-if value="{{ loaded }}" hint-placeholder-val="{{ true }}">
+              <tbody>
+                <sc-for list="{{ leads }}" as="l" hint-placeholder-count="5">
+                  <tr class="row" onClick="{{ l.open }}" style="cursor: pointer">
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: top"><span style="{{ l.levelStyle }}">{{ l.level }}</span></td>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f1f5f9"><div style="font-weight: 500">{{ l.handle }} <span style="color: #64748b; font-weight: 400">· {{ l.ago }}</span></div><div style="color: #334155">{{ l.text }}</div></td>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: top"><span style="display: inline-flex; align-items: center; gap: 8px; color: #334155"><span style="{{ l.eventDot }}"></span>{{ l.event }}</span></td>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: top"><div style="display: flex; align-items: center; gap: 8px"><div style="width: 56px; height: 6px; border-radius: 999px; background: #eef3fa; overflow: hidden"><div class="bar" style="{{ l.scoreBar }}"></div></div><span style="font-variant-numeric: tabular-nums; font-weight: 600">{{ l.score }}</span></div></td>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: top"><span style="{{ l.statusStyle }}">{{ l.status }}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </sc-if>
+          </table>
+        </div>
+        <p style="margin: 0; color: #64748b; font-size: 13px">Example posts are placeholders written for this mockup. Click a row to open it, or click Leads again to replay the loading state.</p>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+      <main class="view" style="max-width: 1120px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+        <button onClick="{{ goLeads }}" style="align-self: flex-start; border: 0; background: none; padding: 0; color: #3b6fb6; font: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to leads</button>
+        <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 20px">
+            <div style="flex: 1 1 420px; background: #ffffff; border-radius: 14px; padding: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 12px"><div class="sk" style="width: 160px; height: 14px"></div><div class="sk" style="width: 100%; height: 12px"></div><div class="sk" style="width: 85%; height: 12px"></div><div class="sk" style="width: 60%; height: 12px"></div></div>
+            <div style="flex: 1 1 420px; background: #ffffff; border-radius: 14px; padding: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 12px"><div class="sk" style="width: 120px; height: 14px"></div><div class="sk" style="width: 100%; height: 110px; border-radius: 10px"></div><div class="sk" style="width: 200px; height: 40px; border-radius: 10px"></div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ loaded }}" hint-placeholder-val="{{ true }}">
+          <div class="view" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+            <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 20px">
+              <section style="background: #ffffff; border-radius: 14px; padding: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 999px; background: #fce7f3; color: #9d174d; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">U</span><div><div style="font-weight: 600">@user1</div><div style="color: #64748b; font-size: 13px">2 days ago on Bluesky</div></div></div>
+                <p style="margin: 0; font-size: 15px; color: #1e293b">Our daughter was born on Tuesday and we are home now, tired and very happy. Thank you to everyone who sent food and kind words.</p>
+                <a href="#" style="font-weight: 500; font-size: 13px">Open the post on Bluesky</a>
+              </section>
+              <section style="background: #ffffff; border-radius: 14px; padding: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 14px">
+                <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">AI judgment</h2><span style="padding: 2px 10px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500">Normal</span></div>
+                <div style="display: flex; align-items: center; gap: 12px"><div style="flex-grow: 1; height: 8px; border-radius: 999px; background: #eef3fa; overflow: hidden"><div class="bar" style="width: 92%; height: 100%; background: #3b6fb6; border-radius: 999px"></div></div><span style="font-weight: 600; font-variant-numeric: tabular-nums">92</span></div>
+                <p style="margin: 0; color: #475569">The author describes their own baby born this week, in a happy tone. Nothing in the post suggests hardship.</p>
+              </section>
+            </div>
+            <section style="flex: 1 1 420px; background: #ffffff; border-radius: 14px; padding: 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; justify-content: space-between; align-items: center"><label for="msg" style="font-weight: 600; font-size: 16px">Message</label><span style="padding: 2px 10px; border-radius: 999px; background: #eef3fa; color: #24497a; font-size: 12px; font-weight: 500">AI draft</span></div>
+              <textarea id="msg" rows="5" style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font: inherit; resize: vertical; background: #fbfcfe">Congratulations on your daughter! Welcome home to all three of you, and I hope the first nights treat you gently.</textarea>
+              <span style="color: #64748b; font-size: 13px; text-align: right">112 / 300</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <button class="btn" style="height: 42px; padding: 0 18px; border: 0; border-radius: 10px; background: #3b6fb6; color: #ffffff; font: inherit; font-weight: 500; box-shadow: 0 1px 2px rgba(59,111,182,.3), 0 6px 16px rgba(59,111,182,.25)">Copy message and open post</button>
+                <button style="height: 42px; padding: 0 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; font: inherit; font-weight: 500; color: #0f172a">Mark contacted</button>
+                <button style="height: 42px; padding: 0 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; font: inherit; font-weight: 500; color: #0f172a">Regenerate</button>
+              </div>
+              <div style="display: flex; gap: 16px; padding-top: 6px; border-top: 1px solid #f1f5f9"><button style="border: 0; background: none; padding: 0; color: #475569; font: inherit">Dismiss</button><button style="border: 0; background: none; padding: 0; color: #b91c1c; font: inherit">Delete</button></div>
+            </section>
+          </div>
+        </sc-if>
+      </main>
+    </sc-if>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { (this.timers || []).forEach(clearTimeout); }
+  queue(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+  openView(view) {
+    this.setState({ view: view, loading: true, searching: false, step: 0 });
+    this.queue(() => this.setState({ loading: false }), 800);
+  }
+  renderVals() {
+    const s = Object.assign({ view: 'login', loading: false, busy: false, event: 'baby', searching: false, step: 0 }, this.state || {});
+    const events = [
+      { id: 'baby', label: 'New baby', color: '#db2777', soft: '#fdf2f8', ring: '#fbcfe8' },
+      { id: 'home', label: 'New home', color: '#0d9488', soft: '#f0fdfa', ring: '#99f6e4' },
+      { id: 'loss', label: 'Loss of a parent', color: '#7c3aed', soft: '#f5f3ff', ring: '#ddd6fe' },
+      { id: 'business', label: 'New business', color: '#059669', soft: '#ecfdf5', ring: '#a7f3d0' },
+      { id: 'custom', label: 'Custom', color: '#64748b', soft: '#f8fafc', ring: '#e2e8f0' }
+    ];
+    const phraseSets = {
+      baby: ['we just had a baby', 'I just had a baby', 'our baby was born', 'my wife gave birth', 'welcome to the world'],
+      home: ['we bought a house', 'got the keys', 'closed on our house', 'moved into our new home'],
+      loss: ['my mom passed away', 'my dad passed away', 'lost my mother', 'lost my father'],
+      business: ['I started my own business', 'opened my own shop', 'launched my business'],
+      custom: []
+    };
+    const pill = 'height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; ';
+    const navBase = 'height: 36px; padding: 0 12px; border-radius: 8px; border: 0; font: inherit; cursor: pointer; display: inline-flex; align-items: center; ';
+    const stepLabels = ['Searching Bluesky', 'Filtering posts', 'AI is judging', 'Writing drafts'];
+    const levelStyles = {
+      Normal: 'display: inline-block; padding: 2px 10px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 500',
+      Sensitive: 'display: inline-block; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 500',
+      'Do not contact': 'display: inline-block; padding: 2px 10px; border-radius: 999px; background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 500; white-space: nowrap'
+    };
+    const statusStyles = {
+      New: 'padding: 2px 10px; border-radius: 999px; background: #eef3fa; color: #24497a; font-size: 12px; font-weight: 500',
+      Approved: 'padding: 2px 10px; border-radius: 999px; background: #ecfdf5; color: #065f46; font-size: 12px; font-weight: 500',
+      Contacted: 'padding: 2px 10px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 500'
+    };
+    const eventColor = { 'New baby': '#db2777', 'New home': '#0d9488', 'Loss of a parent': '#7c3aed', 'New business': '#059669' };
+    const rows = [
+      ['@user1', '2 days ago', 'Our daughter was born on Tuesday and we are home now, tired and very happy.', 'New baby', 92, 'Normal', 'New'],
+      ['@user2', '3 days ago', 'We just had a baby two weeks ago and I have never been this tired.', 'New baby', 88, 'Normal', 'New'],
+      ['@user3', '1 day ago', 'My mom passed away last week. Still trying to understand that she is really gone.', 'Loss of a parent', 81, 'Sensitive', 'New'],
+      ['@user4', '4 days ago', 'Still behind on bills after the funeral. If anyone can share my fundraiser…', 'Loss of a parent', 74, 'Do not contact', 'New'],
+      ['@user5', '5 days ago', 'Just got the keys to our first home! Two years of saving and it finally happened.', 'New home', 90, 'Normal', 'Approved'],
+      ['@user6', '6 days ago', 'Quit my job last month to start my own bakery. Opening day is Saturday.', 'New business', 85, 'Normal', 'Contacted']
+    ];
+    const progress = Math.min(100, s.step * 25);
+    return {
+      isLogin: s.view === 'login',
+      isApp: s.view !== 'login',
+      isSearch: s.view === 'search',
+      isLeads: s.view === 'leads',
+      isReview: s.view === 'review',
+      loading: s.loading,
+      loaded: !s.loading,
+      busy: s.busy,
+      signInLabel: s.busy ? 'Signing in…' : 'Sign in',
+      signIn: () => { this.setState({ busy: true }); this.queue(() => { this.setState({ busy: false }); this.openView('search'); }, 700); },
+      signOut: () => this.setState({ view: 'login' }),
+      goSearch: () => this.openView('search'),
+      goLeads: () => this.openView('leads'),
+      reloadLeads: () => this.openView('leads'),
+      navSearch: navBase + (s.view === 'search' ? 'background: #eef3fa; color: #24497a; font-weight: 600' : 'background: transparent; color: #475569'),
+      navLeads: navBase + (s.view === 'leads' || s.view === 'review' ? 'background: #eef3fa; color: #24497a; font-weight: 600' : 'background: transparent; color: #475569'),
+      events: events.map((e) => ({
+        label: e.label,
+        pick: () => this.setState({ event: e.id }),
+        style: pill + (s.event === e.id ? 'border: 1px solid ' + e.ring + '; background: ' + e.soft + '; color: ' + e.color + '; box-shadow: 0 0 0 3px ' + e.soft : 'border: 1px solid #e2e8f0; background: #ffffff; color: #0f172a'),
+        dot: 'width: 8px; height: 8px; border-radius: 999px; background: ' + e.color
+      })),
+      phrases: phraseSets[s.event] || [],
+      searching: s.searching,
+      notSearching: !s.searching,
+      searchLabel: s.searching ? 'Searching…' : 'Run search',
+      runSearch: () => {
+        if (s.searching) return;
+        this.setState({ searching: true, step: 1 });
+        this.queue(() => this.setState({ step: 2 }), 700);
+        this.queue(() => this.setState({ step: 3 }), 1400);
+        this.queue(() => this.setState({ step: 4 }), 2100);
+        this.queue(() => this.openView('leads'), 2900);
+      },
+      steps: stepLabels.map((label, i) => ({
+        label: label,
+        style: 'display: inline-flex; align-items: center; gap: 8px; font-size: 13px; ' + (s.step > i ? 'color: #24497a; font-weight: 500' : 'color: #94a3b8'),
+        dot: 'width: 8px; height: 8px; border-radius: 999px; background: ' + (s.step > i + 1 ? '#22c55e' : s.step === i + 1 ? '#3b6fb6' : '#cbd5e1')
+      })),
+      progressStyle: 'height: 100%; width: ' + progress + '%; background: #3b6fb6; border-radius: 999px; transition: width .6s cubic-bezier(.2,.8,.2,1)',
+      skeletonRows: [1, 2, 3, 4, 5],
+      leads: rows.map((r) => ({
+        handle: r[0], ago: r[1], text: r[2], event: r[3], score: r[4], level: r[5], status: r[6],
+        levelStyle: levelStyles[r[5]],
+        statusStyle: statusStyles[r[6]],
+        eventDot: 'width: 8px; height: 8px; border-radius: 999px; background: ' + eventColor[r[3]],
+        scoreBar: 'width: ' + r[4] + '%; height: 100%; background: ' + (r[5] === 'Do not contact' ? '#cbd5e1' : '#3b6fb6') + '; border-radius: 999px',
+        open: () => this.openView('review')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

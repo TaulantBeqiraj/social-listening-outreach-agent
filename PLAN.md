@@ -136,18 +136,26 @@ Repeat authors: skip authors who already have a lead from the last `AUTHOR_COOLD
 
 ## Monday 30 November: messages and screens
 
-### UI style for steps 12 to 15
+### UI style (blue prototype, from step 16)
 
-The screens follow the approved mockups: a simple, neutral look made with shadcn/ui, Geist font and Tailwind. Use these values for all four screens so they look the same.
+The screens follow `docs/design/Prototype.dc.html` (the blue version B), built with shadcn/ui, Geist font and Tailwind. It replaced the neutral near-black style of steps 12 to 15. The four earlier mockups still define the layout of each screen.
 
-- Page background `#fafafa`, cards and inputs white `#ffffff`, borders `#e4e4e7`, soft dividers `#f4f4f5`.
-- Text: main `#18181b`, secondary `#52525b`, muted `#71717a`. Body size 14px.
-- Primary buttons (Run search, Copy message and open post), the selected preset pill and the selected nav item use near-black `#18181b` with white text. Secondary buttons are white with a `#e4e4e7` border.
-- Corners: buttons and inputs 6 to 8px, cards 12px, badges and pills fully rounded.
-- Level badges: normal green (`#dcfce7` background, `#166534` text), sensitive amber (`#fef3c7`, `#92400e`), do_not_contact red (`#fee2e2`, `#991b1b`).
+- Page background `#f5f6fa`, cards and inputs white `#ffffff`, borders `#e2e8f0`, soft dividers `#f1f5f9`. Text fields that hold content (phrases, message) `#fbfcfe`.
+- Text: main `#0f172a`, secondary `#475569`, muted `#64748b`. Body size 14px, line height 1.5. Page titles 30px, semibold, letter spacing -0.02em.
+- Primary blue `#3b6fb6`, hover `#325f9c`, with a soft blue shadow on primary buttons. Soft blue `#eef3fa` with text `#24497a` for the selected nav tab, phrase chips, the "New" status and the score track. Secondary buttons are white with a `#e2e8f0` border. Text links are blue, `#24497a` on hover.
+- Cards: 1px `#e2e8f0` border **and** a soft shadow (`0 1px 2px` + `0 4px 16px`, slate at 4 to 6%), 14px corners. Buttons and inputs 8 to 10px, badges and pills fully rounded. The header is sticky, white at 85% with a blur and a light shadow.
+- Clickable pills and cards lift by 1px on hover with a deeper shadow. Buttons darken on hover and shrink to 98% when pressed; they do not lift.
+- Navigation: tabs 36px high, 8px corners. Selected: `#eef3fa` background, `#24497a` text, semibold. Others: `#475569` text, a `#f1f5f9` background on hover. Leads shows a small blue badge with the number of new leads.
+- Level badges: normal green (`#dcfce7`, `#166534`), sensitive amber (`#fef3c7`, `#92400e`), do_not_contact red (`#fee2e2`, `#991b1b`).
+- Status badges: New soft blue (`#eef3fa`, `#24497a`), Approved green (`#ecfdf5`, `#065f46`), Contacted grey (`#f1f5f9`, `#334155`), Dismissed grey with muted text. Searches: Done green, Running soft blue, Failed red.
+- Life events: New baby `#db2777`, New home `#0d9488`, Loss of a parent `#7c3aed`, New business `#059669`, Other and Custom `#64748b`. Used for dots, borders and tints only, with dark text: the teal and green are below WCAG AA as small text.
+- Scores: the number with a bar on a `#eef3fa` track, filled blue (grey for do_not_contact). Small (56px) in tables, full width on the review page.
+- Dropdowns: native `<select>` with the arrow hidden and a chevron 12px from the right, matching the 12px text padding on the left.
+- Login: two columns from tablet width, a navy `#1e3354` brand panel on the left and the form card on the right. On a phone only the logo and the form.
+- Motion: pages fade in and rise 10px (0.38s); table rows follow 40ms apart (first 6 rows); score bars grow in. Loading screens use the shadcn Skeleton with a shimmer. All of it stops under `prefers-reduced-motion`.
 - Keep the layout of the four mockups: new search, leads inbox, lead review, and lead review for do_not_contact (reason instead of a message, only Dismiss and Delete).
 
-Map these colours to the shadcn theme variables in `globals.css` instead of hard-coding them in each component.
+Map these colours to the shadcn theme variables in `globals.css` instead of hard-coding them in each component. The life-event and status colours are mapped once, in `src/components/lead-badges.tsx`.
 
 ### Step 11: Message drafts
 
@@ -191,7 +199,7 @@ Regenerate clears `finalMessage`, so the screen must ask for confirmation before
 
 Loading states, empty states and error messages on every page. A simple per-user limit on searches per hour with a clear message. Check the layout on a phone.
 
-**Done when:** you have clicked through the whole app on the live URL as a new user, and nothing looks broken or confusing.
+**Done when:** you have clicked through the whole app on the live URL as a first-time visitor using the demo login, and nothing looks broken or confusing.
 
 ### Step 17: Demo data
 
@@ -237,6 +245,6 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 13 Search result page
 - [x] 14 Leads inbox
 - [x] 15 Lead review screen
-- [ ] 16 Polish and limits
+- [x] 16 Polish and limits
 - [ ] 17 Demo data
 - [ ] 18 README and final checks

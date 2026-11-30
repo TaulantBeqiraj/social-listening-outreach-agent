@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LeadsTable } from "@/components/leads-table";
@@ -54,15 +55,16 @@ export default async function SearchPage({
   const search = { ...stored, ...displayedStatus(stored, new Date()) };
 
   return (
-    <main className="mx-auto flex w-full max-w-280 flex-col gap-8 px-6 pt-8 pb-12">
+    <main className="page-shell motion-safe:animate-page-in gap-7">
       <div className="flex flex-col gap-1">
         <Link
           href="/"
-          className="text-subtle-foreground w-fit text-[13px] underline-offset-4 hover:underline"
+          className="text-link mb-1 inline-flex w-fit items-center gap-1.5"
         >
-          ← New search
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          New search
         </Link>
-        <h1 className="text-[28px] font-semibold tracking-tight">
+        <h1 className="text-[30px] font-semibold tracking-[-0.02em]">
           {search.lifeEvent ? LIFE_EVENT_LABELS[search.lifeEvent] : "Custom"}{" "}
           search
         </h1>
@@ -76,13 +78,16 @@ export default async function SearchPage({
       </div>
 
       {search.status === "failed" && (
-        <p className="bg-danger text-danger-foreground rounded-xl px-4 py-3">
+        <p
+          role="alert"
+          className="bg-danger text-danger-foreground border-danger-border rounded-[10px] border px-4 py-3"
+        >
           This search failed. {search.error}
         </p>
       )}
 
       {search.status === "running" && (
-        <p className="bg-card text-subtle-foreground rounded-xl border px-4 py-3">
+        <p className="bg-primary-soft text-primary-soft-foreground rounded-[10px] px-4 py-3">
           This search is still running. Reload the page in a minute.
         </p>
       )}
@@ -93,7 +98,7 @@ export default async function SearchPage({
             <h2 className="text-lg font-semibold">Funnel</h2>
             {/* On a done search, error is a note that the search is incomplete. */}
             {search.error && (
-              <p className="bg-warning text-warning-foreground rounded-xl px-4 py-3">
+              <p className="bg-warning text-warning-foreground rounded-[10px] px-4 py-3">
                 {search.error}
               </p>
             )}
@@ -103,7 +108,7 @@ export default async function SearchPage({
             <h2 className="text-lg font-semibold">Leads</h2>
             <LeadsTable
               leads={search.leads}
-              emptyText="No posts passed the judge in this search."
+              empty="No posts passed the judge in this search."
               linkQuery="from=search"
             />
           </section>

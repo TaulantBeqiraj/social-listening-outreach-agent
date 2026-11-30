@@ -1,16 +1,15 @@
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LifeEventLabel, StatusBadge } from "@/components/lead-badges";
 import { LeadReview } from "@/components/lead-review";
-import { LEAD_STATUS_LABELS } from "@/components/leads-table";
 import { LevelBadge } from "@/components/level-badge";
+import { ScoreBar } from "@/components/score-bar";
 import { requireUser } from "@/lib/auth";
 import { formatSearchTime, timeAgo } from "@/lib/format";
 import { LIFE_EVENT_LABELS } from "@/lib/pipeline/presets";
 import { prisma } from "@/lib/prisma";
 import { reviewBackLink } from "@/lib/review-back-link";
-
-const chipClass = "bg-secondary rounded-full px-2 py-0.5 text-xs font-medium";
 
 export default async function LeadPage({
   params,
@@ -46,30 +45,30 @@ export default async function LeadPage({
   const name = lead.authorName || lead.authorHandle;
 
   return (
-    <main className="mx-auto flex w-full max-w-280 flex-col gap-5 px-6 pt-6 pb-12">
+    <main className="page-shell motion-safe:animate-page-in gap-5 pt-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={back.href}
-          className="text-subtle-foreground hover:text-foreground inline-flex items-center gap-1.5"
+          className="text-link inline-flex items-center gap-1.5"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
           {back.label}
         </Link>
         <span className="text-subtle-foreground text-[13px]">
           Status{" "}
-          <span className="text-foreground ml-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
-            {LEAD_STATUS_LABELS[lead.status]}
+          <span className="ml-1.5">
+            <StatusBadge status={lead.status} />
           </span>
         </span>
       </div>
 
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
-          <section className="bg-card flex flex-col gap-3 rounded-xl border p-5">
+          <section className="surface flex flex-col gap-3 p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <div
                 aria-hidden="true"
-                className="bg-border text-subtle-foreground flex size-10 items-center justify-center rounded-full font-semibold"
+                className="bg-avatar text-primary-soft-foreground flex size-9 shrink-0 items-center justify-center rounded-full font-semibold"
               >
                 {name.charAt(0).toUpperCase()}
               </div>
@@ -80,40 +79,38 @@ export default async function LeadPage({
                 </div>
               </div>
             </div>
-            <p className="text-base leading-relaxed break-words whitespace-pre-line">
+            <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">
               {lead.text}
             </p>
             <a
               href={lead.postUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1.5 font-medium underline underline-offset-4"
+              className="text-link inline-flex w-fit items-center gap-1.5 text-[13px]"
             >
               Open original post on Bluesky
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
           </section>
 
-          <section className="bg-card flex flex-col gap-3.5 rounded-xl border p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="mr-2 text-[15px] font-semibold">AI judgment</h2>
+          <section className="surface flex flex-col gap-3.5 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-semibold">AI judgment</h2>
               <LevelBadge level={lead.level} />
-              <span className={chipClass}>
-                {LIFE_EVENT_LABELS[lead.lifeEvent]}
-              </span>
-              <span className={`${chipClass} tabular-nums`}>
-                Score {lead.score}
-              </span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <div className="text-muted-foreground flex justify-between gap-3 text-[13px]">
+                <span>Score</span>
+                <LifeEventLabel event={lead.lifeEvent} />
+              </div>
+              <ScoreBar score={lead.score} level={lead.level} wide />
             </div>
             <p className="text-subtle-foreground">{lead.reason}</p>
             {/* The judge's "living it" and "recent" answers are not stored, so
                 the mockup's two ticks are left out (see DECISIONS.md). */}
             <div className="border-secondary text-muted-foreground border-t pt-3 text-[13px]">
               Found by the search{" "}
-              <Link
-                href={`/searches/${lead.searchId}`}
-                className="text-foreground underline underline-offset-4"
-              >
+              <Link href={`/searches/${lead.searchId}`} className="text-link">
                 {lead.search.lifeEvent
                   ? LIFE_EVENT_LABELS[lead.search.lifeEvent]
                   : "Custom"}

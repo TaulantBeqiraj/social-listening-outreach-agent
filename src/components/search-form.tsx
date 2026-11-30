@@ -11,6 +11,8 @@ import {
   useTransition,
 } from "react";
 import { runSearch } from "@/actions/search";
+import { EventDot, LIFE_EVENT_PILL_COLORS } from "@/components/lead-badges";
+import { SelectBox } from "@/components/select-box";
 import { Button } from "@/components/ui/button";
 import {
   MAX_KEYWORD_LENGTH,
@@ -28,8 +30,12 @@ const PRESET_KEYS = Object.keys(PRESETS) as Preset[];
 // The judge treats events older than 30 days as not recent (MAX_SINCE_DAYS).
 const TIME_WINDOWS = [7, 14, 30];
 
+// Pills lift a little on hover, as in the prototype. The selected one is tinted in
+// the event's colour; its text stays dark, because some event colours are too
+// light to read as text.
 const pillClass =
-  "h-9 rounded-full border px-3.5 transition-colors disabled:opacity-50";
+  "inline-flex h-10 items-center gap-2 rounded-full border px-4 font-medium transition-[translate,box-shadow,background-color] duration-200 hover:shadow-raised motion-safe:hover:-translate-y-px disabled:pointer-events-none disabled:opacity-50";
+const unselectedPillClass = "bg-card";
 
 export function SearchForm() {
   const router = useRouter();
@@ -116,7 +122,7 @@ export function SearchForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-card flex flex-col gap-6 rounded-xl border p-6"
+      className="surface flex flex-col gap-6 p-5 sm:p-7"
     >
       <div className="flex flex-col gap-2.5">
         <span id="life-event" className="font-medium">
@@ -137,10 +143,11 @@ export function SearchForm() {
               className={cn(
                 pillClass,
                 preset === key
-                  ? "border-primary bg-primary text-primary-foreground font-medium"
-                  : "bg-card hover:bg-muted",
+                  ? cn("ring-3", LIFE_EVENT_PILL_COLORS[key])
+                  : unselectedPillClass,
               )}
             >
+              <EventDot event={key} />
               {LIFE_EVENT_LABELS[key]}
             </button>
           ))}
@@ -152,10 +159,11 @@ export function SearchForm() {
             className={cn(
               pillClass,
               preset === null
-                ? "border-primary bg-primary text-primary-foreground font-medium"
-                : "bg-card hover:bg-muted",
+                ? cn("ring-3", LIFE_EVENT_PILL_COLORS.other)
+                : unselectedPillClass,
             )}
           >
+            <EventDot event="other" />
             Custom
           </button>
         </div>
@@ -165,11 +173,11 @@ export function SearchForm() {
         <label htmlFor="phrase-input" className="font-medium">
           Phrases and hashtags
         </label>
-        <div className="focus-within:border-ring flex flex-wrap items-center gap-2 rounded-lg border p-2.5">
+        <div className="bg-field focus-within:border-ring flex flex-wrap items-center gap-2 rounded-[10px] border p-2.5">
           {phrases.map((phrase) => (
             <span
               key={phrase}
-              className="bg-secondary inline-flex items-center gap-1.5 rounded-md py-1 pr-1.5 pl-2.5"
+              className="bg-primary-soft text-primary-soft-foreground inline-flex items-center gap-1.5 rounded-lg py-1 pr-1.5 pl-2.5 font-medium"
             >
               {phrase}
               <button
@@ -177,7 +185,7 @@ export function SearchForm() {
                 aria-label={`Remove ${phrase}`}
                 disabled={isPending}
                 onClick={() => removePhrase(phrase)}
-                className="text-muted-foreground hover:text-foreground p-0.5"
+                className="text-primary hover:text-primary-soft-foreground p-0.5"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
@@ -209,19 +217,19 @@ export function SearchForm() {
           <label htmlFor="time-window" className="font-medium">
             Time window
           </label>
-          <select
+          <SelectBox
             id="time-window"
             value={sinceDays}
             disabled={isPending}
             onChange={(event) => setSinceDays(Number(event.target.value))}
-            className="bg-card focus-visible:border-ring h-10 min-w-45 rounded-lg border px-3 outline-none"
+            className="h-10.5 min-w-45"
           >
             {TIME_WINDOWS.map((days) => (
               <option key={days} value={days}>
                 Last {days} days
               </option>
             ))}
-          </select>
+          </SelectBox>
         </div>
         <div className="grow" />
         <span className="text-muted-foreground text-[13px]">
@@ -230,22 +238,29 @@ export function SearchForm() {
         <Button
           type="submit"
           disabled={isPending || !hasKeywords}
-          className="h-11 gap-2 px-5"
+          className="h-11.5 gap-2 rounded-[10px] px-5.5"
         >
           {isPending ? (
             <LoaderCircle className="animate-spin" aria-hidden="true" />
           ) : (
             <Search aria-hidden="true" />
           )}
-          {isPending ? "Searching..." : "Run search"}
+          {isPending ? "Searching…" : "Run search"}
         </Button>
       </div>
 
       {isPending && (
-        <p role="status" className="text-subtle-foreground">
-          A search can take up to 3 minutes. You can leave this page: the search
-          keeps running and appears under Recent searches when it is done. Sign
-          out waits until it ends.
+        // No progress steps: the server sends nothing until the search ends, so
+        // any steps shown here would be made up.
+        <p
+          role="status"
+          className="bg-primary-soft text-primary-soft-foreground motion-safe:animate-page-in rounded-[10px] px-4 py-3"
+        >
+          <span className="font-medium">
+            Searching… this can take a few minutes.
+          </span>{" "}
+          You can leave this page: the search keeps running and appears under
+          Recent searches when it is done. Sign out waits until it ends.
         </p>
       )}
       {error && (

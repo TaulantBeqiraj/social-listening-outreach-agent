@@ -10,6 +10,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/lib/auth", () => ({
   requireUser: vi.fn(async () => ({ id: "user-a" })),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/ai/draft", () => ({ draftMessage: vi.fn() }));
 
 const id = "3f2b8c1e-5a4d-4e7f-9b0a-1c2d3e4f5a6b";

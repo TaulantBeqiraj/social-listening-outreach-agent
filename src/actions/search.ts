@@ -1,10 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { LifeEvent } from "@/generated/prisma/enums";
 import { requireUser } from "@/lib/auth";
 import { MAX_KEYWORD_LENGTH, MAX_KEYWORDS, MAX_SINCE_DAYS } from "@/lib/limits";
 import { buildQueries, runPipeline } from "@/lib/pipeline/run-search";
+import { checkSearchLimit } from "@/lib/search-limit";
 
 const searchSchema = z.object({
   keywords: z
@@ -31,7 +33,17 @@ export async function runSearch(input: unknown) {
   }
 
   try {
-    return await runPipeline(user.id, parsed.data);
+    // Checked before the search row exists, so a refused search leaves nothing behind.
+    const limitError = await checkSearchLimit(user.id, new Date());
+    if (limitError) {
+      return { searchId: null, status: "failed" as const, error: limitError };
+    }
+
+    const outcome = await runPipeline(user.id, parsed.data);
+    // The header's count of new leads lives in the layout, which does not render
+    // again on client-side navigation. This makes the next page load it fresh.
+    revalidatePath("/", "layout");
+    return outcome;
   } catch (error) {
     // Only reached if the database cannot even store the search.
     console.error("Search could not be saved:", (error as Error).name);
