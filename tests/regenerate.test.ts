@@ -45,6 +45,17 @@ describe("regenerate", () => {
     });
   });
 
+  // Lead has no userId, so the write must also filter on the search's owner.
+  it("only updates a lead of this user's search", async () => {
+    await regenerate(id);
+
+    expect(db.lead.updateMany.mock.lastCall?.[0].where).toEqual({
+      id,
+      search: { userId: "user-a" },
+      status: { in: ["new", "approved"] },
+    });
+  });
+
   it("puts an approved lead back to new, with the new draft", async () => {
     db.lead.findFirst.mockResolvedValue({ ...lead, status: "approved" });
 

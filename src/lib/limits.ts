@@ -82,3 +82,8 @@ export const BANNED_DRAFT_WORDS = [
   "quote",
   "amanet",
 ];
+
+// A search still "running" after this many minutes is shown as failed. The page's
+// maxDuration is 5 minutes, so by then the server function was stopped (by a
+// deploy or the time limit) and the search can never finish.
+export const STALE_SEARCH_MINUTES = 6;

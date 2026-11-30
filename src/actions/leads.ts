@@ -47,8 +47,13 @@ export async function regenerate(leadId: unknown) {
     }
 
     // The status is checked again: it may have changed while the AI was writing.
+    // The owner is checked again too, so this write is safe on its own.
     const { count } = await prisma.lead.updateMany({
-      where: { id: id.data, status: { in: OPEN_STATUSES } },
+      where: {
+        id: id.data,
+        search: { userId: user.id },
+        status: { in: OPEN_STATUSES },
+      },
       // Back to new: nobody has reviewed this message, so it cannot be approved.
       data: {
         suggestedMessage: draft.value,

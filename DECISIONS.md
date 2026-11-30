@@ -170,6 +170,11 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Decision:** The recent searches list shows times like "Nov 30, 18:33 UTC", not "Today, 10:42" as in the mockup.
 - **Why:** The page is rendered on the server, which does not know the reader's time zone. Showing local time would need client-side code for one column.
 
+### A search stuck on "running" is shown as failed (30 Nov)
+- **Decision:** A search still `running` more than 6 minutes (`STALE_SEARCH_MINUTES`) after it started is shown as failed, "Stopped before finishing", on the search page and in the recent searches list. One helper, `displayedStatus`, decides this. The database is not changed.
+- **Why:** If the server function is stopped (by a deploy or the 300-second limit), nothing marks the search as failed, and it would show "running" forever. 6 minutes is longer than the function can run.
+- **Trade-off:** The database still says `running`, so any future code that reads the status must use the same helper.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -193,6 +198,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - Claude Code ran live tests for every planned search phrase and reported counts and a rough relevance share, without saving any post texts, so the final list rests on evidence and not on guesses.
 - The judge disagreed with my hand labels on two posts, and when I checked them against my own written rules, the judge was right both times: I had marked a home bought "in the summer" as a recent lead, and a post about a father's death as `normal` instead of `sensitive`. I corrected the labels in a separate commit and kept both sets of numbers.
 - Claude Code found that the rule in our own plan, "3 calls at once stays under 15 requests per minute", was wrong, because it limits calls running together and not calls started per minute. The fix is a cap of 12 drafts per search.
+- While building the search result page, Claude Code noticed that Lead has no userId, so ownership is checked only through the search. It also found one write in regenerate that skipped this filter. That write was safe because of the check just before it, but I added the filter and a test, and made it a rule in CLAUDE.md.
 
 
 ## Where AI got things wrong
@@ -209,6 +215,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - `CLAUDE.md`, which I drafted with AI, told Claude Code to use `generateObject`. Claude Code checked the installed SDK and found it deprecated, so the project uses `generateText` with a structured output instead.
 - Claude Code's first plan for the test posts fetched real posts about the death of a parent and reworded them. I changed it so that the grief and do-not-contact posts are written from scratch, which means no real post about someone's loss was fetched, read or stored. The cost is that those 12 posts are synthetic, and I say so in the write-up.
 - The draft model gave people feelings they never wrote ("deeply frustrating"), added cosy details and, in one case, repeated a person's worry back to them. Two prompt versions reduced this but did not remove it, so the write-up says that a person's review is the safeguard.
+- Claude Code's plan for the search result page told the user to reload a `running` search in a minute. It missed its own step 12 note that a search whose function is stopped stays `running` forever. I added a rule: a search still running after 6 minutes is shown as failed. The rule only changes what is displayed.
 
 
 ## What I would build next with another month
