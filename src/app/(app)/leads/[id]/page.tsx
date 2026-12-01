@@ -10,7 +10,7 @@ import { LeadReview } from "@/components/lead-review";
 import { LevelBadge } from "@/components/level-badge";
 import { ScoreBar } from "@/components/score-bar";
 import { requireUser } from "@/lib/auth";
-import { formatSearchTime, timeAgo } from "@/lib/format";
+import { avatarInitial, formatSearchTime, timeAgo } from "@/lib/format";
 import { LIFE_EVENT_LABELS } from "@/lib/pipeline/presets";
 import { prisma } from "@/lib/prisma";
 import { reviewBackLink } from "@/lib/review-back-link";
@@ -75,7 +75,8 @@ export default async function LeadPage({
                 aria-hidden="true"
                 className="bg-avatar text-primary-soft-foreground flex size-9 shrink-0 items-center justify-center rounded-full font-semibold"
               >
-                {name.charAt(0).toUpperCase()}
+                {/* A display name can be only emoji; the handle always has a letter. */}
+                {avatarInitial(name) ?? avatarInitial(lead.authorHandle) ?? "?"}
               </div>
               <div className="min-w-0">
                 <div className="truncate font-semibold">{name}</div>

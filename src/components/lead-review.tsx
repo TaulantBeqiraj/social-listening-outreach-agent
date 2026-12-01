@@ -285,9 +285,9 @@ export function LeadReview({
           raising money, or describe financial hardship. You can dismiss the
           lead, or delete it together with the stored post.
         </div>
-        <div
-          className={cn("grid gap-2", isOpen ? "grid-cols-2" : "grid-cols-1")}
-        >
+        {/* Stacked below sm: "Delete lead and stored post" does not fit in half
+            the width of a phone screen. */}
+        <div className={cn("grid gap-2", isOpen && "sm:grid-cols-2")}>
           {isOpen && (
             <Button
               variant="outline"
@@ -411,7 +411,11 @@ export function LeadReview({
         )}
         {lead.isSample ? "Copy message" : "Copy message and open post"}
       </Button>
-      <div className="grid grid-cols-3 gap-2">
+      {/* One row of three from sm. Below sm three buttons do not fit side by
+          side, so Regenerate and Dismiss share the first row and Mark contacted
+          moves to its own full-width row. Only the visual order changes, so the
+          keyboard order stays Regenerate, Mark contacted, Dismiss. */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Button
           variant="outline"
           onClick={handleRegenerate}
@@ -424,7 +428,10 @@ export function LeadReview({
           variant="outline"
           onClick={handleContacted}
           disabled={isPending || !canSend}
-          className={secondaryClass}
+          className={cn(
+            secondaryClass,
+            "order-last col-span-2 sm:order-none sm:col-span-1",
+          )}
         >
           {spinnerOr("contacted", "Mark contacted")}
         </Button>

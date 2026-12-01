@@ -3,6 +3,7 @@ import { AppNav } from "@/components/app-nav";
 import { LogoMark } from "@/components/logo-mark";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
+import { avatarInitial } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -40,7 +41,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               aria-hidden="true"
               className="bg-avatar text-primary-soft-foreground hidden size-7.5 shrink-0 items-center justify-center rounded-full text-xs font-semibold lg:flex"
             >
-              {email.charAt(0).toUpperCase()}
+              {avatarInitial(email) ?? "?"}
             </span>
             <span className="text-subtle-foreground hidden whitespace-nowrap lg:inline">
               {email}

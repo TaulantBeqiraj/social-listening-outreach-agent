@@ -22,3 +22,12 @@ export function timeAgo(date: Date, now: Date) {
   if (hours > -24) return relativeTime.format(hours, "hour");
   return relativeTime.format(Math.round(hours / 24), "day");
 }
+
+// The letter in a round avatar: the first letter or digit, upper case, or null
+// if there is none. Not charAt(0): an emoji is two UTF-16 units, and half of
+// one is rendered as "�" in the server's HTML but kept in the data React uses
+// in the browser, which breaks hydration. The "u" flag matches whole characters.
+export function avatarInitial(text: string) {
+  const letter = text.match(/[\p{L}\p{N}]/u)?.[0];
+  return letter ? letter.toUpperCase() : null;
+}
