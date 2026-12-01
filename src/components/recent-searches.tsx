@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LifeEvent, SearchStatus } from "@/generated/prisma/enums";
-import { EventDot } from "@/components/lead-badges";
+import { EventDot, SampleBadge } from "@/components/lead-badges";
 import {
   cellClass,
   headClass,
@@ -11,6 +11,7 @@ import {
 } from "@/components/table-styles";
 import { formatSearchTime } from "@/lib/format";
 import { LIFE_EVENT_LABELS } from "@/lib/pipeline/presets";
+import { isSampleSearch } from "@/lib/sample-data";
 import { displayedStatus } from "@/lib/search-status";
 import { cn } from "@/lib/utils";
 
@@ -91,6 +92,7 @@ export function RecentSearches({ searches }: { searches: RecentSearch[] }) {
                       {search.lifeEvent
                         ? LIFE_EVENT_LABELS[search.lifeEvent]
                         : "Custom"}
+                      {isSampleSearch(search.id) && <SampleBadge />}
                     </div>
                     <div className="text-muted-foreground text-[13px]">
                       {describeKeywords(search.keywords)} · last{" "}

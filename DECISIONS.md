@@ -242,6 +242,25 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why:** A two-row header on a phone took too much space and looked unbalanced, and an email cut short with "…" says little. The email is only a reminder of who is signed in, so it can go first.
 - **Trade-off:** On a phone or tablet the signed-in email is not visible.
 
+### Demo data, marked without a migration (1 Dec)
+- **Decision:** `scripts/seed-demo.ts` adds 3 sample searches (new baby, new home, loss of a parent) with 10 leads for the demo user. They cover every level, every status, and a lead without a draft. Sample leads have `platform = "sample"`, and sample searches have fixed ids starting with `sample-`. The app shows a "Sample" badge on them and a banner on the search page. `--remove` deletes only rows with these markers.
+- **Why:** The app needs content even if a free-tier limit is reached during review, and made-up posts must never look real. Existing columns carry the marker, so no migration runs on the production database. `platform` already says where a post came from, and a real search id is a UUID, so neither marker can match real data.
+- **Trade-off:** The search marker is a naming rule, not a column, so the app has to check `isSampleSearch(id)`. A migration adding `Search.isSample` would be more explicit.
+
+### Sample posts written from scratch, with reserved handles (1 Dec)
+- **Decision:** Every sample post and name was written for the demo, not copied or reworded from Bluesky. Handles end in `.example`, a reserved domain (RFC 2606) that no Bluesky account can have. Author ids are `sample:userN`, which is not a DID.
+- **Why:** The repository is public, and the demo must not show real people or posts that look real.
+- **Trade-off:** The posts were written with AI help, so they are tidier than real posts. The funnel numbers are made up too, which the banner says.
+
+### Sample leads have no post to open (1 Dec)
+- **Decision:** Sample leads store an empty `postUrl`. For them the handle is plain text, "Open original post" becomes a note, and the main button is "Copy message": it copies the message and approves the lead, but opens no tab.
+- **Why:** A placeholder URL would open a broken or wrong page during the demo. If a link is ever missed, an empty href stays on the same page.
+
+### Running the seed again resets the sample data (1 Dec)
+- **Decision:** Each run deletes the sample data and writes it again in one transaction. Post and search dates are counted back from the run, and the searches are at least a day old.
+- **Why:** This makes the seed safe to run more than once, and it puts statuses changed while testing back to the start. Relative dates keep the posts looking recent. Old searches do not use up the hourly search limit.
+- **Consequence:** Run the seed shortly before recording the video. Changes made to sample leads are lost on the next run.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)

@@ -49,6 +49,7 @@ Not used on purpose: Supabase client for data queries (Prisma does that), row-le
 4. **Drafts never repeat private details** from the post (money problems, health, family conflict).
 5. **Privacy:** store only post text, author handle, author display name, author DID (the account's permanent id, already part of the post URI), post date and post link. The DID is used only to avoid a second lead for the same person. A lead can be deleted. Test fixtures in the repo use anonymised handles (`user1`, `user2`, ...).
 6. **Market:** United States, English (`lang=en`).
+7. **Sample data** is written from scratch, uses `.example` handles, and is marked with `platform = "sample"` and `sample-` search ids. Every screen that links to a post must check `isSampleLead`.
 
 ## Architecture
 
@@ -84,11 +85,12 @@ src/
     search-status.ts                   shows an old "running" search as failed
     lead-filters.ts                    inbox filters: URL params <-> Prisma where
     review-back-link.ts                where "Back" goes from the review screen
+    sample-data.ts                     how demo data is marked: platform "sample", search ids "sample-..."
     format.ts                          dates and "time ago"
     utils.ts                           cn() class name helper
     supabase/server.ts                 server Supabase client (auth only)
     sources/
-      types.ts                         SourceAdapter + NormalizedPost
+      types.ts                         SourceAdapter + NormalizedPost + PLATFORM values
       bluesky.ts                       the only adapter for now
     pipeline/
       run-search.ts                    fetch -> filter -> judge -> draft -> save
@@ -112,14 +114,14 @@ src/
     leads-table.tsx                    leads table (inbox and search page)
     lead-filters.tsx                   inbox filter dropdowns
     lead-review.tsx                    message editor and review actions
-    lead-badges.tsx                    colour map + status badge and life-event dot
+    lead-badges.tsx                    colour map + status badge, life-event dot, Sample badge
     level-badge.tsx                    normal / sensitive / do_not_contact badge
     score-bar.tsx                      score as a number and a bar
     select-box.tsx                     native select with its own chevron
     table-styles.ts                    classes shared by the two tables, row stagger
     skeletons.tsx                      skeleton pieces for the loading.tsx files
 prisma/schema.prisma
-scripts/                               small manual scripts (create-demo-user, try-bluesky, save-fixtures, judge-fixtures, draft-fixtures)
+scripts/                               small manual scripts (create-demo-user, seed-demo + demo-data, try-bluesky, save-fixtures, judge-fixtures, draft-fixtures)
 tests/                                 Vitest tests + fixtures/posts.json and fixtures/labels.json
 docs/notes/                            step notes, one per step (kept local, listed in .gitignore)
 ```
@@ -138,6 +140,8 @@ The pipeline (each step is a separate, testable function):
 - **Every server action and protected route handler starts with `await requireUser()`.** Prisma bypasses row-level security, so this check is the protection. There are two exceptions: `signIn`, and the keep-alive route, which is called by a cron with no signed-in user and is protected by `CRON_SECRET` instead.
 - **A lead's ownership is always checked through its search:** every Prisma query that reads or changes leads filters with `where: { search: { userId: user.id } }`. `Lead` has no `userId` column of its own, so a query without this filter would reach other users' leads.
 - Validate all user input with Zod at the edge (server action arguments, form data, URL search params).
+- **Search ids are plain strings**, not always UUIDs: sample searches use `sample-` ids. Never validate a search id with `z.uuid()`. Lead ids are UUIDs.
+- **Platform values come from `PLATFORM` in `src/lib/sources/types.ts`** (`"bluesky" | "sample"`). `Lead.platform` is a plain string in the database, so never write the value out by hand; the constant lets the type check catch a typo.
 - AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
 - Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
 - Limits live as named constants in one place (for example `MAX_PAGES = 3`, `MAX_POSTS_TO_AI = 40`, `MIN_SCORE = 60`, `MAX_CONCURRENT_AI_CALLS = 3`), each with a comment explaining why.
@@ -175,4 +179,5 @@ Fill these in during step 1 and keep them correct:
 - `npx tsx --env-file=.env scripts/try-bluesky.ts "..."` (scripts run with tsx, so they can use `@/` imports)
 - `npx tsx --env-file=.env scripts/save-fixtures.ts` (fetches real posts into a file outside the repository, as material for fixtures; delete that file afterwards)
 - `npx tsx --env-file=.env scripts/judge-fixtures.ts` (runs the AI judge twice on `tests/fixtures/` and compares it with the labels; uses the free-tier quota)
+- `npx tsx --env-file=.env scripts/seed-demo.ts` (writes to the database: deletes and recreates the sample searches and leads of the demo user; safe to run again. Add `--remove` to delete them only. Run it yourself, never from Claude Code)
 - `npx tsx --env-file=.env scripts/draft-fixtures.ts` (prints a draft for every fixture lead that may be contacted, slowly, to stay under 15 requests per minute; uses the free-tier quota)

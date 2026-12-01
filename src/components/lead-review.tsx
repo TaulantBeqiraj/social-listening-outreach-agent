@@ -28,6 +28,8 @@ export type ReviewLead = {
   level: Level;
   status: LeadStatus;
   postUrl: string;
+  // Demo data: there is no real post, so no tab is opened.
+  isSample: boolean;
   suggestedMessage: string | null;
   finalMessage: string | null;
 };
@@ -114,7 +116,9 @@ export function LeadReview({
           () => false,
         )
       : Promise.resolve(false);
-    window.open(lead.postUrl, "_blank", "noopener,noreferrer");
+    if (!lead.isSample) {
+      window.open(lead.postUrl, "_blank", "noopener,noreferrer");
+    }
 
     let isCopied = false;
     run(
@@ -125,11 +129,19 @@ export function LeadReview({
       },
       () => {
         // The lead is approved either way; only the hint changes.
-        setNotice(
-          isCopied
-            ? "Message copied and lead approved. Paste it as a reply in the new tab."
-            : "Lead approved, but the browser did not allow copying. Select the message and copy it by hand.",
-        );
+        if (lead.isSample) {
+          setNotice(
+            isCopied
+              ? "Message copied and lead approved. This is a sample post, so there is no post to open."
+              : "Lead approved, but the browser did not allow copying. This is a sample post, so there is no post to open.",
+          );
+        } else {
+          setNotice(
+            isCopied
+              ? "Message copied and lead approved. Paste it as a reply in the new tab."
+              : "Lead approved, but the browser did not allow copying. Select the message and copy it by hand.",
+          );
+        }
         router.refresh();
       },
     );
@@ -397,7 +409,7 @@ export function LeadReview({
         ) : (
           <Copy aria-hidden="true" />
         )}
-        Copy message and open post
+        {lead.isSample ? "Copy message" : "Copy message and open post"}
       </Button>
       <div className="grid grid-cols-3 gap-2">
         <Button

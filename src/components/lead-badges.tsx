@@ -58,6 +58,19 @@ export function StatusBadge({ status }: { status: LeadStatus }) {
   );
 }
 
+// Marks demo data written by scripts/seed-demo.ts, so made-up posts are never
+// taken for real ones. Warning colours, so it stands out from the status badges.
+export function SampleBadge() {
+  return (
+    <span
+      title="Sample data written for the demo, not a real Bluesky post"
+      className="bg-warning text-warning-foreground rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
+    >
+      Sample
+    </span>
+  );
+}
+
 export function EventDot({ event }: { event: LifeEvent }) {
   return (
     <span

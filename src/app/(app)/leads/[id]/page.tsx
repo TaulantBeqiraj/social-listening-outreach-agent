@@ -1,7 +1,11 @@
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LifeEventLabel, StatusBadge } from "@/components/lead-badges";
+import {
+  LifeEventLabel,
+  SampleBadge,
+  StatusBadge,
+} from "@/components/lead-badges";
 import { LeadReview } from "@/components/lead-review";
 import { LevelBadge } from "@/components/level-badge";
 import { ScoreBar } from "@/components/score-bar";
@@ -10,6 +14,7 @@ import { formatSearchTime, timeAgo } from "@/lib/format";
 import { LIFE_EVENT_LABELS } from "@/lib/pipeline/presets";
 import { prisma } from "@/lib/prisma";
 import { reviewBackLink } from "@/lib/review-back-link";
+import { isSampleLead } from "@/lib/sample-data";
 
 export default async function LeadPage({
   params,
@@ -24,6 +29,7 @@ export default async function LeadPage({
     select: {
       id: true,
       searchId: true,
+      platform: true,
       postUrl: true,
       authorHandle: true,
       authorName: true,
@@ -43,6 +49,7 @@ export default async function LeadPage({
 
   const back = reviewBackLink(await searchParams, lead.searchId);
   const name = lead.authorName || lead.authorHandle;
+  const isSample = isSampleLead(lead.platform);
 
   return (
     <main className="page-shell motion-safe:animate-page-in gap-5 pt-7">
@@ -54,11 +61,9 @@ export default async function LeadPage({
           <ChevronLeft className="size-4" aria-hidden="true" />
           {back.label}
         </Link>
-        <span className="text-subtle-foreground text-[13px]">
-          Status{" "}
-          <span className="ml-1.5">
-            <StatusBadge status={lead.status} />
-          </span>
+        <span className="text-subtle-foreground flex items-center gap-1.5 text-[13px]">
+          {isSample && <SampleBadge />}
+          Status <StatusBadge status={lead.status} />
         </span>
       </div>
 
@@ -82,15 +87,22 @@ export default async function LeadPage({
             <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">
               {lead.text}
             </p>
-            <a
-              href={lead.postUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link inline-flex w-fit items-center gap-1.5 text-[13px]"
-            >
-              Open original post on Bluesky
-              <ExternalLink className="size-3.5" aria-hidden="true" />
-            </a>
+            {isSample ? (
+              <p className="text-warning-foreground text-[13px]">
+                Sample post written for the demo. There is no original on
+                Bluesky.
+              </p>
+            ) : (
+              <a
+                href={lead.postUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link inline-flex w-fit items-center gap-1.5 text-[13px]"
+              >
+                Open original post on Bluesky
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </a>
+            )}
           </section>
 
           <section className="surface flex flex-col gap-3.5 p-5 sm:p-6">
@@ -126,6 +138,7 @@ export default async function LeadPage({
             level: lead.level,
             status: lead.status,
             postUrl: lead.postUrl,
+            isSample,
             suggestedMessage: lead.suggestedMessage,
             finalMessage: lead.finalMessage,
           }}

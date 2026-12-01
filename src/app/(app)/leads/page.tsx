@@ -27,6 +27,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
       take: LEADS_SHOWN + 1,
       select: {
         id: true,
+        platform: true,
         postUrl: true,
         authorHandle: true,
         text: true,

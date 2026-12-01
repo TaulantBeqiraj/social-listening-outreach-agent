@@ -15,7 +15,11 @@ import { applyFilters } from "@/lib/pipeline/filters";
 import { quotePhrase } from "@/lib/pipeline/presets";
 import { prisma } from "@/lib/prisma";
 import { bluesky } from "@/lib/sources/bluesky";
-import type { NormalizedPost, SourceAdapter } from "@/lib/sources/types";
+import {
+  type NormalizedPost,
+  PLATFORM,
+  type SourceAdapter,
+} from "@/lib/sources/types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -83,7 +87,7 @@ async function fetchPosts(
 async function loadAlreadyKnown(userId: string, posts: NormalizedPost[]) {
   const stored = await prisma.lead.findMany({
     where: {
-      platform: "bluesky",
+      platform: PLATFORM.bluesky,
       postUri: { in: posts.map((post) => post.uri) },
     },
     select: { postUri: true },

@@ -1,12 +1,14 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SampleBadge } from "@/components/lead-badges";
 import { LeadsTable } from "@/components/leads-table";
 import { SearchFunnel } from "@/components/search-funnel";
 import { requireUser } from "@/lib/auth";
 import { formatSearchTime } from "@/lib/format";
 import { LIFE_EVENT_LABELS } from "@/lib/pipeline/presets";
 import { prisma } from "@/lib/prisma";
+import { isSampleSearch } from "@/lib/sample-data";
 import { displayedStatus } from "@/lib/search-status";
 
 export default async function SearchPage({
@@ -36,6 +38,7 @@ export default async function SearchPage({
         orderBy: [{ score: "desc" }, { postedAt: "desc" }],
         select: {
           id: true,
+          platform: true,
           postUrl: true,
           authorHandle: true,
           text: true,
@@ -53,6 +56,7 @@ export default async function SearchPage({
 
   // An old "running" search is shown as failed, see displayedStatus.
   const search = { ...stored, ...displayedStatus(stored, new Date()) };
+  const isSample = isSampleSearch(id);
 
   return (
     <main className="page-shell motion-safe:animate-page-in gap-7">
@@ -64,10 +68,13 @@ export default async function SearchPage({
           <ChevronLeft className="size-4" aria-hidden="true" />
           New search
         </Link>
-        <h1 className="text-[30px] font-semibold tracking-[-0.02em]">
-          {search.lifeEvent ? LIFE_EVENT_LABELS[search.lifeEvent] : "Custom"}{" "}
-          search
-        </h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-[30px] font-semibold tracking-[-0.02em]">
+            {search.lifeEvent ? LIFE_EVENT_LABELS[search.lifeEvent] : "Custom"}{" "}
+            search
+          </h1>
+          {isSample && <SampleBadge />}
+        </div>
         <p className="text-subtle-foreground">
           {search.keywords.map((keyword) => `"${keyword}"`).join(", ")}
         </p>
@@ -76,6 +83,14 @@ export default async function SearchPage({
           {formatSearchTime(search.createdAt)}
         </p>
       </div>
+
+      {isSample && (
+        <p className="bg-warning text-warning-foreground rounded-[10px] px-4 py-3">
+          Sample data: these posts, people and funnel numbers were written for
+          the demo. Nothing here came from Bluesky, and there are no original
+          posts to open.
+        </p>
+      )}
 
       {search.status === "failed" && (
         <p

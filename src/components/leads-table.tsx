@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LeadStatus, Level, LifeEvent } from "@/generated/prisma/enums";
-import { LifeEventLabel, StatusBadge } from "@/components/lead-badges";
+import {
+  LifeEventLabel,
+  SampleBadge,
+  StatusBadge,
+} from "@/components/lead-badges";
 import { LevelBadge } from "@/components/level-badge";
 import { ScoreBar } from "@/components/score-bar";
 import {
@@ -13,10 +17,12 @@ import {
   tableWrapClass,
 } from "@/components/table-styles";
 import { timeAgo } from "@/lib/format";
+import { isSampleLead } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
 export type LeadRow = {
   id: string;
+  platform: string;
   postUrl: string;
   authorHandle: string;
   text: string;
@@ -73,15 +79,27 @@ export function LeadsTable({
               </td>
               <td className={cn(cellClass, "max-w-120")}>
                 <div className="text-muted-foreground">
-                  <a
-                    href={lead.postUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground font-medium underline-offset-4 hover:underline"
-                  >
-                    @{lead.authorHandle}
-                  </a>{" "}
+                  {/* A sample lead has no real post to open, so no link. */}
+                  {isSampleLead(lead.platform) ? (
+                    <span className="text-foreground font-medium">
+                      @{lead.authorHandle}
+                    </span>
+                  ) : (
+                    <a
+                      href={lead.postUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-foreground font-medium underline-offset-4 hover:underline"
+                    >
+                      @{lead.authorHandle}
+                    </a>
+                  )}{" "}
                   · {timeAgo(lead.postedAt, now)}
+                  {isSampleLead(lead.platform) && (
+                    <span className="ml-2">
+                      <SampleBadge />
+                    </span>
+                  )}
                 </div>
                 <Link
                   href={`/leads/${lead.id}${suffix}`}

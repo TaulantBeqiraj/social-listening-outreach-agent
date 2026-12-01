@@ -1,6 +1,17 @@
+// Every value Lead.platform can have. The column is a plain string in the
+// database, so code always uses these names and the type check catches a typo.
+// "sample" is demo data written by scripts/seed-demo.ts, see sample-data.ts.
+export const PLATFORM = {
+  bluesky: "bluesky",
+  sample: "sample",
+} as const;
+
+export type Platform = (typeof PLATFORM)[keyof typeof PLATFORM];
+
 // What every source returns, so the pipeline does not care where a post came from.
 export type NormalizedPost = {
-  platform: "bluesky";
+  // Only real sources: a source never returns sample posts.
+  platform: Exclude<Platform, typeof PLATFORM.sample>;
   // The platform's own id for the post, used to recognise posts we already stored.
   uri: string;
   // The link a person opens in the browser.

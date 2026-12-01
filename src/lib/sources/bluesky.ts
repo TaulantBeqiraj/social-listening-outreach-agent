@@ -1,7 +1,11 @@
 import { Agent, AtUri, CredentialSession, XRPCError } from "@atproto/api";
 import { z } from "zod";
 import { BLUESKY_LOGIN_TIMEOUT_MS, MAX_PAGES, PAGE_SIZE } from "@/lib/limits";
-import type { NormalizedPost, SourceAdapter } from "@/lib/sources/types";
+import {
+  type NormalizedPost,
+  PLATFORM,
+  type SourceAdapter,
+} from "@/lib/sources/types";
 
 // The only two Bluesky calls in the app are login and searchPosts. Nothing here writes.
 const SERVICE_URL = "https://bsky.social";
@@ -107,7 +111,7 @@ export function normalizePost(post: unknown): NormalizedPost | null {
   );
 
   return {
-    platform: "bluesky",
+    platform: PLATFORM.bluesky,
     uri,
     url: buildPostUrl(author, uri),
     authorId: author.did,
