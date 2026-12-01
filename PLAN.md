@@ -223,7 +223,7 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 
 - [ ] Record the demo video (under 5 minutes) and upload it as unlisted.
 - [ ] Final check of the live app, the repository and the commit history.
-- [ ] Send the email to rinesa.g@powerpolicies.com, CC artin.a@amanets.com, subject "Task Submission - Taulant Beqiraj", with the app link, repository link, video link, the demo login, and the write-up PDF attached. Send it in the afternoon, not near midnight.
+- [ ] Send the submission email to the recipients and with the subject given in the task email (kept out of this public repository), with the app link, repository link, video link, the demo login, and the write-up PDF attached. Send it in the afternoon, not near midnight.
 
 ---
 
@@ -247,4 +247,4 @@ One page, from `DECISIONS.md`: the decisions and why, what you would build next 
 - [x] 15 Lead review screen
 - [x] 16 Polish and limits
 - [x] 17 Demo data
-- [ ] 18 README and final checks
+- [x] 18 README and final checks

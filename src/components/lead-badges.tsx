@@ -23,7 +23,7 @@ export const STATUS_COLORS: Record<LeadStatus, string> = {
 
 // The colour of each life event, used for dots, borders and tints only: some of
 // these are too light to be readable as small text.
-export const LIFE_EVENT_COLORS: Record<LifeEvent, string> = {
+const LIFE_EVENT_COLORS: Record<LifeEvent, string> = {
   new_baby: "bg-event-new-baby",
   new_home: "bg-event-new-home",
   loss_of_parent: "bg-event-loss-of-parent",

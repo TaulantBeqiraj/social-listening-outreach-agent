@@ -20,7 +20,7 @@ import { timeAgo } from "@/lib/format";
 import { isSampleLead } from "@/lib/sample-data";
 import { cn } from "@/lib/utils";
 
-export type LeadRow = {
+type LeadRow = {
   id: string;
   platform: string;
   postUrl: string;

@@ -1,4 +1,4 @@
-// Creates the demo login. Run once: node scripts/create-demo-user.ts
+// Creates the demo login. Run once: npx tsx --env-file=.env scripts/create-demo-user.ts
 import { createClient } from "@supabase/supabase-js";
 
 function readEnv(name: string) {

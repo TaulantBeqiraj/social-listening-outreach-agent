@@ -98,7 +98,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Consequence:** Each life event needs several phrases and a wide time window.
 
 ### Filter order: newest post per author comes after links and hashtags (29 Nov)
-- **Decision:** The free filters run in this order: time window, already stored, duplicates, links, too many hashtags, newest post per author, cap at 40.
+- **Decision:** The free filters run in this order: time window, already stored, duplicates, links, too many hashtags, newest post per author, cap at 40. Step 10 added "author with a lead in the last 30 days" right after "already stored" (see "No second lead for a person within 30 days").
 - **Why:** If "newest per author" ran first, an author whose newest post has a link would lose their older, good post as well. Running it after the link and hashtag filters keeps the best post that is still usable. Two tests prove the order matters.
 - **Consequence:** Authors are identified by the Bluesky DID, not the handle, because broken accounts all share the handle `handle.invalid` and would be merged into one person.
 
@@ -186,7 +186,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Trade-off:** Two team members do not see each other's leads. With one demo user this changes nothing, and shared leads would come with roles (see "What I would build next").
 
 ### Inbox differences from the mockup (30 Nov)
-- **Decision:** The score of a `do_not_contact` lead is shown as a number, not "—". The Life event filter also offers "Other". The selected nav item is near-black, as the UI style in `PLAN.md` says, not grey as in the mockup. The subtitle says "your searches", not "every search".
+- **Decision:** The score of a `do_not_contact` lead is shown as a number, not "—". The Life event filter also offers "Other". The selected nav item is near-black, as the UI style in `PLAN.md` said at the time, not grey as in the mockup (step 16 changed it to the soft blue tab, see "Blue visual style from the prototype"). The subtitle says "your searches", not "every search".
 - **Why:** The minimum score filter acts on every lead, so a dash next to "Minimum score 80" would hide why a lead is listed. The judge can save leads as `other`, and without the choice they could only be found under "All events".
 
 ### The reviewer's message is saved when it is used (30 Nov)
@@ -261,6 +261,15 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - **Why:** This makes the seed safe to run more than once, and it puts statuses changed while testing back to the start. Relative dates keep the posts looking recent. Old searches do not use up the hourly search limit.
 - **Consequence:** Run the seed shortly before recording the video. Changes made to sample leads are lost on the next run.
 
+### Final audit: safe fix applied, 8 high warnings left open (1 Dec)
+- **Decision:** I ran the plain `npm audit fix` (no `--force`). It raised `cross-spawn` from 7.0.6 to 7.1.2 (the one critical warning, a Windows-only issue in dev tools) and three Bluesky library parts by a patch version (`@atproto/common-web`, `@atproto/lexicon`, `@atproto/xrpc`). Only the lockfile changed. The 8 high warnings left need forced downgrades: `effect` inside the Prisma CLI (the fix installs Prisma 6.12, see "Stay on Prisma 7.10.1") and an old `zod` copy inside `@atproto/api` (the fix installs `@atproto/api` 0.13.6).
+- **Why:** A forced downgrade of the ORM or the Bluesky client a day before the deadline risks more than the warnings. The `zod` copy only checks Bluesky's own responses, and the `effect` issue is in the CLI, which does not run in the app.
+- **Consequence:** Tests, lint, type check, build and a live read-only Bluesky search passed after the fix. The remaining warnings go away when Prisma and `@atproto/api` ship updated dependencies.
+
+### Company contacts kept out of the repository (1 Dec)
+- **Decision:** `PLAN.md` no longer names the people the submission goes to. Their addresses remain in earlier commits, because rewriting history would break the "full history" the task asks for.
+- **Why:** They are other people's contact details, and the repository is public. The secret scan of all commits found no keys, passwords or connection strings.
+
 <!-- New entries go here, same format: Decision, Why, and Trade-off or Consequence if any. -->
 
 ## Judge quality (step 09)
@@ -296,7 +305,7 @@ Running notes for the one-page write-up. Add an entry whenever a real choice is 
 - `PLAN.md`, which I drafted together with Claude in the chat, asked for both a server and a browser Supabase client for step 03. When Claude Code made its plan for the step, it showed that nothing would use the browser client, because login and logout run as server actions. I dropped it and updated `PLAN.md` and `CLAUDE.md` so the docs match the code.
 - The plan for the Bluesky adapter said that plain `node` could run my test script. It missed that the Bluesky library breaks under Node's default module format, and I only found out by running the script. The fix was to add `tsx` for running scripts and set `"type": "module"` in `package.json`, and I checked the deployed app afterwards.
 - The first version of the Bluesky login code could log in twice when two searches started at the same moment. Claude Code found this when it read its own code again, before any search ran in production, and fixed it by sharing one pending login between the two calls.
-- `PLAN.md` said to save about 40 real Bluesky posts as test fixtures with anonymised handles. Claude Code pointed out that changing the handle does not anonymise a post, because the exact text finds the author, and some of these people had just lost a parent. The repository is public, so the test fixtures will be reworded in step 09 and will contain no real names, handles or links. Until then the tests use only posts I made up.
+- `PLAN.md` said to save about 40 real Bluesky posts as test fixtures with anonymised handles. Claude Code pointed out that changing the handle does not anonymise a post, because the exact text finds the author, and some of these people had just lost a parent. The repository is public, so the test fixtures were reworded in step 09 and contain no real names, handles or links. Before that, the tests used only posts I made up.
 - `PLAN.md` listed "newest post per author" before the link and hashtag filters. Claude Code pointed out that this would remove an author's good older post whenever their newest post had a link, so I changed the order and added tests for it.
 - The phrase list in `PLAN.md` was drafted from only three manual searches. When Claude Code tested every phrase against live data (30 days, counts only), 5 of the 16 planned phrases had to be dropped. "we're expecting" matched weather and sports and would have pushed real posts out of the 40 sent to the AI, and others returned almost nothing. I added tested replacements and recorded the counts.
 - The first judge prompt defined the score as "how suitable the post is for a warm first message". The first test run showed the flaw: a fundraising post by someone living the event scored 5, so the rule "drop under 60" would have removed a funeral fundraiser I wanted to keep. The score now measures only the life event, and the level decides whether to write.

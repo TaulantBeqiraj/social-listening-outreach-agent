@@ -23,14 +23,14 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type SearchInput = {
+type SearchInput = {
   keywords: string[];
   // Only stored as a label. Each lead's life event comes from the judge.
   lifeEvent?: LifeEvent;
   sinceDays: number;
 };
 
-export type SearchOutcome = {
+type SearchOutcome = {
   searchId: string;
   status: "done" | "failed";
   // The reason for a failure, or a note on an incomplete search.

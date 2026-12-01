@@ -9,7 +9,7 @@ import { draftInstructions } from "@/lib/ai/prompts";
 const draftSchema = z.object({ message: z.string().trim().min(1) });
 
 // "rejected": the AI answered, but the message broke one of our checks.
-export type DraftResult =
+type DraftResult =
   { ok: true; value: string } | { ok: false; error: AIError | "rejected" };
 
 // Only the text and the life event are sent: no name, handle or URI.

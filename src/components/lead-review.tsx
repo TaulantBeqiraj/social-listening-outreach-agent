@@ -23,7 +23,7 @@ import { findDraftProblem } from "@/lib/ai/draft-checks";
 import { MAX_DRAFT_LENGTH } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
-export type ReviewLead = {
+type ReviewLead = {
   id: string;
   level: Level;
   status: LeadStatus;

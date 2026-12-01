@@ -50,6 +50,7 @@ Not used on purpose: Supabase client for data queries (Prisma does that), row-le
 5. **Privacy:** store only post text, author handle, author display name, author DID (the account's permanent id, already part of the post URI), post date and post link. The DID is used only to avoid a second lead for the same person. A lead can be deleted. Test fixtures in the repo use anonymised handles (`user1`, `user2`, ...).
 6. **Market:** United States, English (`lang=en`).
 7. **Sample data** is written from scratch, uses `.example` handles, and is marked with `platform = "sample"` and `sample-` search ids. Every screen that links to a post must check `isSampleLead`.
+8. **No personal contact details** (emails, phone numbers) of anyone in the repository. The repository is public, and git history keeps everything ever committed.
 
 ## Architecture
 
@@ -121,8 +122,12 @@ src/
     table-styles.ts                    classes shared by the two tables, row stagger
     skeletons.tsx                      skeleton pieces for the loading.tsx files
 prisma/schema.prisma
+prisma/migrations/                     SQL migrations, applied with prisma migrate
+prisma/supabase-ca.crt                 Supabase's public root certificate, so the app can verify the database
+prisma.config.ts                       Prisma CLI settings (DIRECT_URL, TLS for the CLI)
+vercel.json                            the daily keep-alive cron
 scripts/                               small manual scripts (create-demo-user, seed-demo + demo-data, try-bluesky, save-fixtures, judge-fixtures, draft-fixtures)
-tests/                                 Vitest tests + fixtures/posts.json and fixtures/labels.json
+tests/                                 Vitest tests + fixtures/posts.json, fixtures/labels.json and fixtures/schema.ts
 docs/notes/                            step notes, one per step (kept local, listed in .gitignore)
 ```
 
@@ -130,7 +135,7 @@ The pipeline (each step is a separate, testable function):
 
 1. **Search** Bluesky with first-person phrases, `lang=en`, a `since` date, up to 3 pages of 100.
 2. **Free code filters**, in this order: outside time window, already stored, author with a lead in the last 30 days, duplicates, has a link, more than 3 hashtags, then keep newest post per author (last, so a newer post with a link cannot push out the same author's older good post). Max 40 posts continue, newest first; the count before this cap is returned too.
-3. **AI judge** in batches of 10 to 20 posts: is the author living it, is it recent, life event, score 0 to 100, level, short reason. Drop every result with score < 60, whatever its level.
+3. **AI judge** in batches of up to 20 posts (`JUDGE_BATCH_SIZE`), so 40 posts take 2 requests: is the author living it, is it recent, life event, score 0 to 100, level, short reason. Drop every result with score < 60, whatever its level.
 4. **Drafts** by level (none for `do_not_contact`).
 5. **Save** leads and update the search counts.
 
@@ -145,6 +150,7 @@ The pipeline (each step is a separate, testable function):
 - AI output is always validated with a Zod schema. Invalid output = log it and skip that batch, never crash the whole search.
 - Errors the user can hit (rate limit, Bluesky down, AI limit reached) show a clear message in the UI, never a stack trace.
 - Limits live as named constants in one place (for example `MAX_PAGES = 3`, `MAX_POSTS_TO_AI = 40`, `MIN_SCORE = 60`, `MAX_CONCURRENT_AI_CALLS = 3`), each with a comment explaining why.
+- `README.md` repeats some of these limits (drafts per search, searches per hour, the fetch and draft time limits, the stale-search minutes, the score cut-off, page and post caps). When one of these constants changes, update the README in the same change.
 - Prisma: one client instance in `src/lib/prisma.ts`, reused across hot reloads in development.
 - Use the transaction pooler (port 6543) for the app and the session pooler (port 5432) for migrations. The direct database host is IPv6-only.
 
@@ -157,7 +163,7 @@ The pipeline (each step is a separate, testable function):
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Auth |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Auth (older projects call it the anon key) |
 | `SUPABASE_SECRET_KEY` | Only in `scripts/` (creating the demo user), never in app code |
-| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Only in `scripts/create-demo-user.ts` |
+| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Only in `scripts/`: both in `create-demo-user.ts`, the email also in `seed-demo.ts` |
 | `BLUESKY_HANDLE` | Bluesky login |
 | `BLUESKY_APP_PASSWORD` | Bluesky login (app password, never the main password) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini through the AI SDK |
@@ -172,10 +178,13 @@ Fill these in during step 1 and keep them correct:
 - `npm run build`
 - `npm run lint`
 - `npm run test`
+- `npm run format` (Prettier writes the files) and `npm run format:check` (only checks; Markdown is skipped on purpose)
 - `npx next typegen && npx tsc --noEmit` (type check; Next generates the route types, so after adding a route run `next typegen` or a build first)
 - `npx prisma migrate dev`
 - `npx prisma generate` (run after every migration; Prisma 7 does not do it for you)
 - `npx prisma studio`
+- `npx prisma migrate deploy` (applies the existing migrations to a new, empty database, without creating new ones)
+- `npx tsx --env-file=.env scripts/create-demo-user.ts` (creates the demo login with the secret key; running it again leaves an existing user and password unchanged)
 - `npx tsx --env-file=.env scripts/try-bluesky.ts "..."` (scripts run with tsx, so they can use `@/` imports)
 - `npx tsx --env-file=.env scripts/save-fixtures.ts` (fetches real posts into a file outside the repository, as material for fixtures; delete that file afterwards)
 - `npx tsx --env-file=.env scripts/judge-fixtures.ts` (runs the AI judge twice on `tests/fixtures/` and compares it with the labels; uses the free-tier quota)

@@ -6,7 +6,7 @@ export const PLATFORM = {
   sample: "sample",
 } as const;
 
-export type Platform = (typeof PLATFORM)[keyof typeof PLATFORM];
+type Platform = (typeof PLATFORM)[keyof typeof PLATFORM];
 
 // What every source returns, so the pipeline does not care where a post came from.
 export type NormalizedPost = {

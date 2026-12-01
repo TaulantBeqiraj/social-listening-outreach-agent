@@ -12,7 +12,7 @@ import { judgeInstructions } from "@/lib/ai/prompts";
 import { MAX_REASON_LENGTH } from "@/lib/limits";
 import type { NormalizedPost } from "@/lib/sources/types";
 
-export const judgeResultSchema = z.object({
+const judgeResultSchema = z.object({
   uri: z.string(),
   isAuthorLivingIt: z.boolean(),
   isRecent: z.boolean(),

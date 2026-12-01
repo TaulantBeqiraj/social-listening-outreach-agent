@@ -10,7 +10,7 @@ const credentialsSchema = z.object({
   password: z.string().min(1),
 });
 
-export type SignInState = { error: string; email: string };
+type SignInState = { error: string; email: string };
 
 // The only server action without requireUser(): the person is not signed in yet.
 export async function signIn(
