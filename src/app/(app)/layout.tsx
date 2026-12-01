@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { signOut } from "@/actions/auth";
 import { AppNav } from "@/components/app-nav";
 import { LogoMark } from "@/components/logo-mark";
@@ -29,10 +30,18 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           - the logo tile is hidden under 360px, the narrowest phones. */}
       <header className="bg-card/85 shadow-header sticky top-0 z-10 border-b backdrop-blur-md">
         <div className="mx-auto flex max-w-280 items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6">
-          <div className="hidden shrink-0 items-center gap-2.5 text-[15px] font-semibold whitespace-nowrap min-[360px]:flex">
+          {/* The logo goes home (New search). It is not a nav tab, so it never
+              gets aria-current; AppNav marks the current page. The label starts
+              with the visible name, so voice control ("click Outreach Agent")
+              still works. */}
+          <Link
+            href="/"
+            aria-label="Outreach Agent, home"
+            className="focus-visible:ring-ring/50 hidden shrink-0 items-center gap-2.5 rounded-lg text-[15px] font-semibold whitespace-nowrap outline-none focus-visible:ring-3 min-[360px]:flex"
+          >
             <LogoMark />
             <span className="hidden sm:inline">Outreach Agent</span>
-          </div>
+          </Link>
           <div className="grow">
             <AppNav newLeadCount={newLeadCount} />
           </div>
